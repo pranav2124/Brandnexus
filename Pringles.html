@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BRANDNEXUS Pringles Global Explorer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui;
+}
+
+body.dark{
+background:linear-gradient(135deg,#020617,#111827);
+color:rgb(255, 255, 255);
+}
+
+body.light{
+background:#f1f5f9;
+color:black;
+}
+
+/* HEADER */
+
+.header{
+background: linear-gradient(135deg, #b81919 0%, #70241d 40%, #cb0707 40%, #cb0707 50%, #cb0707 50%, #cb0707 100%), linear-gradient(45deg, #d2d535 0%, #d2d535 40%, transparent 40%, transparent 50%, #cb0707 50%, #cb0707 100%);
+background-blend-mode: overlay;
+color:black;
+padding: 35px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:10;
+position:relative;
+}
+
+.brand{
+font-size:32px;
+font-weight:900;
+letter-spacing:3px;
+color:white;
+}
+
+/* HOME BUTTON */
+
+.home-btn, .nav-btn{
+background:#000803;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+margin-right:10px;
+}
+
+.home-btn:hover, .nav-btn:hover{
+background:#000502;
+transform:scale(1.05);
+}
+
+/* SEARCH */
+
+.search{
+margin-top:10px;
+}
+
+.search input{
+padding:10px 16px;
+width:280px;
+border-radius:25px;
+border:none;
+}
+
+/* HEADER LAYOUT */
+
+.header-left{
+display:flex;
+gap:10px;
+align-items:center;
+position:absolute;
+left:20px;
+}
+
+.header-right{
+display:flex;
+gap: 15px;
+align-items:center;
+position:absolute;
+right:20px;
+}
+
+.brand{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+}
+
+/* NETFLIX STYLE SLIDER */
+
+.country-slider{
+display:flex;
+overflow-x:auto;
+gap:12px;
+padding:15px;
+scroll-behavior:smooth;
+}
+
+.country-slider::-webkit-scrollbar{
+display:none;
+}
+
+.country-btn{
+background:#2563eb;
+color:white;
+padding:8px 16px;
+border:none;
+border-radius:25px;
+cursor:pointer;
+white-space:nowrap;
+transition:.3s;
+}
+
+.country-btn:hover{
+background:#1e40af;
+transform:scale(1.05);
+}
+
+/* CATEGORY */
+
+.category-title{
+font-size:24px;
+margin:40px 0 10px 5%;
+font-weight:bold;
+}
+
+/* GRID */
+
+.flavor-grid{
+width:90%;
+margin:auto;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:25px;
+}
+
+/* CARD */
+
+.card{
+background:rgba(255,255,255,0.08);
+padding:15px;
+border-radius:15px;
+text-align:center;
+backdrop-filter:blur(8px);
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-6px);
+}
+
+.card img{
+width:100%;
+height:140px;
+object-fit:contain;
+}
+
+.desc{
+font-size:13px;
+opacity:.9;
+margin-top:6px;
+}
+
+/* FAVORITE BUTTON */
+
+.fav-btn{
+background:none;
+border:none;
+font-size:20px;
+cursor:pointer;
+margin-top:10px;
+padding:5px;
+transition:.3s;
+}
+
+.fav-btn:hover{
+transform:scale(1.2);
+}
+
+.fav-btn.active{
+color:#ff6b6b;
+}
+
+/* PAGE */
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* CART */
+
+.cart-container{
+width:80%;
+margin:20px auto;
+}
+
+/* MAP */
+
+.map{
+text-align:center;
+margin:50px auto;
+}
+
+.map img{
+width:80%;
+max-width:900px;
+cursor:pointer;
+}
+
+/* CHART */
+
+.chart-section{
+width:80%;
+margin:50px auto;
+}
+
+</style>
+
+</head>
+
+<body class="dark">
+
+<header class="header">
+    <div class="header-left">
+        <button class="home-btn" onclick="goHome()"> HOME</button>
+    </div>
+    <div class="brand">BRANDNEXUS - PRINGLES</div>
+    <div class="header-right">
+        <button class="nav-btn" onclick="showPage('cart')">🛒 Cart (<span id="headerCartCount">0</span>)</button>
+        <button class="nav-btn" onclick="openFavorites()">❤️ Fav (<span id="favCount">0</span>)</button>
+        <button class="nav-btn" onclick="toggleMode()">🌗 Theme</button>
+    </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search" style="text-align:center;margin:20px 0;">
+    <input id="searchInput" placeholder="Search global Pringles flavors..." onkeyup="searchFlavor()">
+</div>
+
+<!-- EXPLORER PAGE -->
+<div id="explorer" class="page active">
+
+<!-- COUNTRY SLIDER -->
+
+<div class="country-slider">
+
+<button class="country-btn" onclick="loadCountry('Worldwide')">Worldwide</button>
+<button class="country-btn" onclick="loadCountry('Asia')">Asia</button>
+<button class="country-btn" onclick="loadCountry('Australia')">Australia</button>
+<button class="country-btn" onclick="loadCountry('Brazil')">Brazil</button>
+<button class="country-btn" onclick="loadCountry('Canada')">Canada</button>
+<button class="country-btn" onclick="loadCountry('China')">China</button>
+<button class="country-btn" onclick="loadCountry('Europe')">Europe</button>
+<button class="country-btn" onclick="loadCountry('Thailand')">Thailand</button>
+<button class="country-btn" onclick="loadCountry('France')">France</button>
+<button class="country-btn" onclick="loadCountry('India')">India</button>
+<button class="country-btn" onclick="loadCountry('Japan')">Japan</button>
+<button class="country-btn" onclick="loadCountry('Malaysia')">Malaysia</button>
+<button class="country-btn" onclick="loadCountry('New_Zealand')">New Zealand</button>
+<button class="country-btn" onclick="loadCountry('Singapore')">Singapore</button>
+<button class="country-btn" onclick="loadCountry('South_Korea')">South Korea</button>
+<button class="country-btn" onclick="loadCountry('United_Kingdom')">United Kingdom</button>
+<button class="country-btn" onclick="loadCountry('Ireland')">Ireland</button>
+<button class="country-btn" onclick="loadCountry('United_States')">United States</button>
+
+</div>
+
+<div id="flavorArea"></div>
+
+<!-- WORLD MAP -->
+
+<div class="map">
+
+<h2>🌍 Clickable World Map Explorer</h2>
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg" usemap="#world">
+
+<map name="world">
+
+<area shape="rect" coords="200,200,320,320" onclick="loadCountry('Canada')" href="#">
+<area shape="rect" coords="320,260,420,360" onclick="loadCountry('Mexico')" href="#">
+<area shape="rect" coords="600,220,680,320" onclick="loadCountry('France')" href="#">
+<area shape="rect" coords="700,230,760,320" onclick="loadCountry('Germany')" href="#">
+<area shape="rect" coords="780,260,860,340" onclick="loadCountry('India')" href="#">
+<area shape="rect" coords="860,240,930,330" onclick="loadCountry('China')" href="#">
+
+</map>
+
+</div>
+
+<!-- CHART -->
+
+<div class="chart-section">
+
+<h2>Pringles Flavor Popularity</h2>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+</div>
+
+<!-- CART PAGE -->
+<div id="cart" class="page">
+    <h2 style="text-align:center;margin-top:20px;">🛒 Your Cart</h2>
+    <div class="cart-container" id="cartItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearCart()" style="background:#ff6b6b;">Clear Cart</button>
+    </div>
+</div>
+
+<!-- FAVORITES PAGE -->
+<div id="favorites" class="page">
+    <h2 style="text-align:center;margin-top:20px;">❤️ Your Favorites</h2>
+    <div class="cart-container" id="favItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearFavorites()" style="background:#ff6b6b;">Clear Favorites</button>
+    </div>
+</div>
+
+<!-- IMAGE GALLERY -->
+<div class="chips-container">
+
+<img src="images/PringlesAllBBQ.webp" alt="BBQ">
+<img src="images/PringlesAllCheddarCheese.webp" alt="Cheddar Cheese">
+
+<img src="images/PringlesAsiaBBQSteak.webp" alt="BBQ Steak">
+<img src="images/PringlesAsiaBlueberry&Hazelnut.jpg" alt="Blueberry & Hazelnut">
+<img src="images/PringlesAsiaindonesianSatay.webp" alt="Indonesian Satay">
+
+<img src="images/PringlesAus&NzBBQSausage&Onion.avif" alt="BBQ Sausage & Onion">
+
+<img src="images/PringlesAusChickenSchnitty.webp" alt="Chicken Schnitty">
+<img src="images/PringlesAusClassicFriedChicken.webp" alt="Classic Fried Chicken">
+<img src="images/PringlesAusClassicGrilledBurger.webp" alt="Classic Grilled Burger">
+<img src="images/PringlesAusGrilledCheeseToastie.webp" alt="Grilled Cheese Toastie">
+
+<img src="images/PringlesBrazilBooyah.webp" alt="Booyah">
+<img src="images/PringlesBrazilCheddar&Bacon.webp" alt="Cheddar & Bacon">
+<img src="images/PringlesBrazilChickenOriental.webp" alt="Chicken Oriental">
+<img src="images/PringlesBrazilChurrasco.webp" alt="Churrasco">
+<img src="images/PringlesBrazilCostelinhaHot.webp" alt="Costelinha Hot">
+<img src="images/PringlesBrazilDropSurprise.webp" alt="Drop Surprise">
+<img src="images/PringlesBrazilGalinhaCaipira.webp" alt="Galinha Caipira">
+<img src="images/PringlesBrazilHotdog.webp" alt="Hotdog">
+
+<img src="images/PringlesCanadaCrispyOnionRings.webp" alt="Crispy Onion Rings">
+<img src="images/PringlesCanadaFieryLoadedNachos.webp" alt="Fiery Loaded Nachos">
+<img src="images/PringlesCanandaAllDressed.webp" alt="All Dressed">
+
+<img src="images/PringlesChina&ThailandBlackTruffle&SeaSalt.jpg" alt="Black Truffle & Sea Salt">
+
+<img src="images/PringlesChinaHongKongFishBall.webp" alt="Hong Kong Fish Ball">
+
+<img src="images/PringlesEuropeBlackTruffle&Butter.webp" alt="Black Truffle & Butter">
+<img src="images/PringlesEuropeCheese&Onion.webp" alt="Cheese & Onion">
+<img src="images/PringlesEuropeCreamCheese&Herbs.webp" alt="Cream Cheese & Herbs">
+<img src="images/PringlesEuropeEmmental.webp" alt="Emmantal">
+<img src="images/PringlesEuropeFriedChickenWings.webp" alt="Fried Chicken Wings">
+<img src="images/PringlesEuropeGrilledPaprika.webp" alt="Grilled Paprika">
+<img src="images/PringlesEuropeHam&Cheese.webp" alt="Ham & Cheese">
+<img src="images/PringlesEuropeItaliancheese&BlackPepper.webp" alt="Italian Cheese & Black Pepper">
+
+<img src="images/PringlesFranceCrispyRaclette.webp" alt="Crispy Raclette">
+
+<img src="images/PringlesIndiaDesiMasalaTadka.webp" alt="Desi Masala Tadka">
+
+<img src="images/PringlesJapanAmericanDinerCheeseburger.png" alt="American Diner Cheeseburger">
+<img src="images/PringlesJapanBaconCaesarSalad.webp" alt="Bacon Caesar Salad">
+<img src="images/PringlesJapanBeefKebab.jpg" alt="Beef Kebab">
+<img src="images/PringlesJapanBruschetta.webp" alt="Bruschetta">
+<img src="images/PringlesJapanCheeseCarnival.webp" alt="Cheese Carnival">
+<img src="images/PringlesJapanGarlicShrimp.webp" alt="Garlic Shrimp">
+<img src="images/PringlesJapanGrandCanyonFrenchFries.webp" alt="Grand Canyon French Fries">
+<img src="images/PringlesJapanGrarlicSeaFood.webp" alt="Garlic Seafood">
+<img src="images/PringlesJapanGrilledShrimp.webp" alt="Grilled Shrimp">
+<img src="images/PringlesJapanHalloweenHappinessPartyCrispyPizza.webp" alt="Halloween Happiness Party Crispy Pizza">
+
+<img src="images/PringlesMalaysiaHot&SpicySeaweed.webp" alt="Hot & Spicy Seaweed">
+
+<img src="images/PringlesNzChickenKebab.webp" alt="Chicken Kebab">
+
+<img src="images/PringlesSingaporeGoldenCheesyFries.webp" alt="Golden Cheesy Fries">
+<img src="images/PringlesSingaporeGoldenFriedChicken.webp" alt="Golden Fried Chicken">
+
+<img src="images/PringlesSKAppleCaramel.png" alt="Apple Caramel">
+
+<img src="images/PringlesThailandBangkokChickenWing.webp" alt="Bangkok Chicken Wing">
+<img src="images/PringlesThailandHoneyButter.webp" alt="Honey Butter">
+<img src="images/PringlesThailandLarb.webp" alt="Larb">
+
+<img src="images/PringlesUK&IreDippersHintOfSourCream&Onion.webp" alt="Dippers Hint Of Sour Cream & Onion">
+<img src="images/PringlesUK&IreDippersMediterraneanSalsa.webp" alt="Dippers Mediterranean Salsa">
+<img src="images/PringlesUK&IreDippersOriginal.webp" alt="Dippers Original">
+<img src="images/PringlesUK&IreDippersPinchOfPepper.webp" alt="Dippers Pinch Of Pepper">
+
+<img src="images/PringlesUKFlameGrilledSteak.webp" alt="Flame Grilled Steak">
+<img src="images/PringlesUKHot&Spicy.webp" alt="Hot & Spicy">
+<img src="images/PringlesUKKebab.webp" alt="Kebab">
+<img src="images/PringlesUKBlackTruffle&SeaSalt.jpg" alt="Black Truffle & Sea Salt">
+
+<img src="images/PringlesUSAlterEgoSalsa.webp" alt="Alter Ego Salsa">
+<img src="images/PringlesUSBaconRanch.png" alt="Bacon Ranch">
+<img src="images/PringlesUSBeerBraisedSteak.webp" alt="Beer Braised Steak">
+<img src="images/PringlesUSBeerCanChicken.png" alt="Beer Can Chicken">
+<img src="images/PringlesUSBourbonBBQ.webp" alt="Bourbon BBQ">
+<img src="images/PringlesUSBuffaloBlueCheese.webp" alt="Buffalo Blue Cheese">
+<img src="images/PringlesUSBuffaloRanchDip.jpg" alt="Buffalo Ranch Dip">
+<img src="images/PringlesUSBuffaloWing.webp" alt="Buffalo Wing">
+<img src="images/PringlesUSButter&Herbs.webp" alt="Butter & Herbs">
+<img src="images/PringlesUSCajunFries.png" alt="Cajun Fries">
+<img src="images/PringlesUSCarnitasTaco.webp" alt="Carnitas Taco"> 
+<img src="images/PringlesUSCheddar&SourCream.webp" alt="Cheddar & Sour Cream">
+<img src="images/PringlesUSCheddarBBQ.webp" alt="Cheddar BBQ">
+<img src="images/PringlesUSCheesyGarlicBread.webp" alt="Cheesy Garlic Bread">
+<img src="images/PringlesUSCheesyQuesadilla.webp" alt="Cheesy Quesadilla">
+<img src="images/PringlesUSCheezUmmms4Cheese.webp" alt="Cheez Ummms 4 Cheese">
+<img src="images/PringlesUSCheezUmmmsCheddar&SourCream.webp" alt="Cheez Ummms Cheddar & Sour Cream">
+<img src="images/PringlesUSCheezUmmmsMildJalapenoCheddar.webp" alt="Cheez Ummms Mild Jalapeno Cheddar">
+<img src="images/PringlesUSCheezUmmmsWhiteCheddar.webp" alt="Cheez Ummms White Cheddar">
+<img src="images/PringlesUSChicken&Waffles.webp" alt="Chicken & Waffles">
+<img src="images/PringlesUSChileConQueso.webp" alt="Chile Con Queso">
+<img src="images/PringlesUSChiliCheeseFries.webp" alt="Chili Cheese Fries">
+<img src="images/PringlesUSCinnamon&Sugar.webp" alt="Cinnamon & Sugar">
+<img src="images/PringlesUSCorn.webp" alt="Corn">
+<img src="images/PringlesUSEnchiladaAdobada.webp" alt="Enchilada Adobada">
+<img src="images/PringlesUSEverythingBagel.webp" alt="Everything Bagel">
+<img src="images/PringlesUSExtraHotChili&Lime.webp" alt="Extra Hot Chili & Lime">
+<img src="images/PringlesUSExtraRippled.webp" alt="Extra Rippled">
+<img src="images/PringlesUSFamilyFavesCheddarBBQ.webp" alt="Family Faves Cheddar BBQ">
+<img src="images/PringlesUSFamilyFavesTacoNight.webp" alt="Family Faves Taco Night">
+<img src="images/PringlesUSFamilyFavesWhiteCheddarPop.webp" alt="Family Faves White Cheddar Pop">
+<img src="images/PringlesUSFatFreeBBQ.webp" alt="Fat Free BBQ">
+<img src="images/PringlesUSFrank'sRedHotBuffaloWings.webp" alt="Frank's RedHot Buffalo Wings">
+<img src="images/PringlesUSFrank'sRedHotChili&Lime.webp" alt="Frank's RedHot Chili & Lime">
+<img src="images/PringlesUSFrank'sRedHotOriginal.webp" alt="Frank's RedHot Original">
+<img src="images/PringlesUSFrenchFries&Ketchup.webp" alt="French Fries & Ketchup">
+<img src="images/PringlesUSFrenchOnionDip.webp" alt="French Onion Dip">
+<img src="images/PringlesUSFriedOnionRings.webp" alt="Fried Onion Rings">
+<img src="images/PringlesUSGhostPepperRanch.webp" alt="Ghost Pepper Ranch">
+<img src="images/PringlesUSGrilledBeerBrat.webp" alt="Grilled Beer Brat">
+<img src="images/PringlesUSHoneyMustard.webp" alt="Honey Mustard">
+<img src="images/PringlesUSHotDiggityDog.webp" alt="Hot Diggity Dog">
+<img src="images/PringlesUSHotHoney.webp" alt="Hot Honey">
+<img src="images/PringlesUSHotOnesLosCalientesBarbacoa.webp" alt="Hot Ones Los Calientes Barbacoa">
+<img src="images/PringlesUSJalapenoBacon.webp" alt="Jalapeno Bacon">
+<img src="images/PringlesUSLasMerasMerasHabaneras.webp" alt="Las Meras Meras Habaneras">
+
+</div>
+
+<script>
+
+/* DATABASE */
+
+const db={
+
+Worldwide:{
+"Pringles":["BBQ","Cheddar Cheese"]
+},
+
+Asia:{
+"Pringles":["BBQ Steak","Blueberry & Hazelnut","Indonesian Satay"]
+},
+
+Australia:{
+"Pringles":["BBQ Sausage & Onion","Chicken Schnitty","Classic Fried Chicken","Classic Grilled Burger","Grilled Cheese Toastie"]
+},
+
+Brazil:{
+"Pringles":["Booyah","Cheddar & Bacon","Chicken Oriental","Churrasco","Costelinha Hot","Drop surprise","Galinha Caipira","Hotdog"]
+},
+
+Canada:{
+"Pringles":["Crispy Onion Rings","Fiery Loaded Nachos","All Dressed",]
+},
+
+China:{
+"Pringles":["Hong Kong Fish Ball"]
+},
+
+Europe:{
+"Pringles":["Black Truffle & Butter","Cheese & Onion","Cream Cheese & Herbs","Doner Kebab","Emmental","Fried Chicken Wings","Grilled Paprika","Ham & Cheese","Italian Cheese & Black Pepper"]
+},
+
+France:{
+"Pringles":["Crispy Raclette"]
+},
+
+India:{
+"Pringles":["Desi Masala Tadka"]
+},
+
+Japan:{
+"Pringles":["American diner Cheese Burger","Bacon Caesar Salad","Beef Kebab","Bruschetta","Cheese Carnival","Garlic Shrimp","Grand Canyon French Fries","Garlic Seafood","Grilled Shrimp","Halloween Happiness Party Crispy Pizza"]
+},
+
+Malaysia:{
+"Pringles":["Hot & Spicy Seaweed"]
+},
+
+New_Zealand:{
+"Pringles":["Chicken Kebab"]
+},
+
+Singapore:{
+"Pringles":["Golden Cheesy Fries","Golden Fried Chicken"]
+},
+
+South_Korea:{
+"Pringles":["Apple Caramel"]
+},
+
+Thailand:{
+"Pringles":["Bangkok Chicken Wings","Honey Butter","Larb"]
+},
+
+United_Kingdom:{
+"Pringles":["Dippers Hint Of Sour Cream & Onion","Dippers Mediterranean Salsa","Dippers Original","Dippers Pinch Of Pepper","Flame Grilled Steak","Hot & Spicy","Kebab","Black Truffle & Sea Salt","Flamed Grilled Steak","Hot & Spicy","Kebab"]
+},
+
+Ireland:{
+"Pringles":["Dippers Hint Of Sour Cream & Onion","Dippers Mediterranean Salsa","Dippers Original","Dippers Pinch Of Pepper"]
+},
+
+United_States:{
+"Pringles":["Alter Ego Salsa","Bacon Ranch","Beer Braised Steak","Beer Can Chicken","Bourbon BBQ","Buffalo Blue Cheese","Buffalo Ranch Dip","Buffalo Wing","Butter & Herbs","Cajun Fries","Carnitas Taco","Cheddar & Sour Cream","Cheddar BBQ","Cheesy Garlic Bread","Cheesy Quesadilla","Cheez Ummms 4 Cheese","Cheez Ummms Cheddar & Sour Cream","Cheez Ummms Mild Jalapeno Cheddar","Cheez Ummms White Cheddar","Chicken & Waffles","Chile Con Queso","Chili Cheese Fries","Cinnamon & Sugar","Corn","Enchilada Adobada","Everything Bagel","Extra Hot Chili & Lime","Extra Rippled","Family Faves Cheddar BBQ","Family Faves Taco Night","Family Faves White Cheddar Pop","Fat Free BBQ","Frank's RedHot Buffalo Wings","Frank's RedHot Chili & Lime","Frank's RedHot Original","French Fries & Ketchup","French Onion Dip","Fried Onion Rings","Ghost Pepper Ranch","Grilled Beer Brat","Honey Mustard","Hot Diggity Dog","Hot Honey","Hot Ones Los Calientes Barbacoa", "Jalapeno Bacon", "Las Meras Meras Habaneras"]
+}
+
+};
+
+/* IMAGE MAP */
+
+const imageMap = {
+  //  flavors (used for the country cards)
+
+  "BBQ":"PringlesAllBBQ.webp",
+  "Cheddar Cheese":"PringlesAllCheddarCheese.webp",
+
+  "BBQ Steak":"PringlesAsiaBBQSteak.webp", 
+  "Blueberry & Hazelnut":"PringlesAsiaBlueberry&Hazelnut.jpg", 
+  "Indonesian Satay":"PringlesAsiaindonesianSatay.webp",
+
+  "BBQ Sausage & Onion":"PringlesAus&NzBBQSausage&Onion.avif",
+
+  "Chicken Schnitty":"PringlesAusChickenSchnitty.webp",
+  "Classic Fried Chicken":"PringlesAusClassicFriedChicken.webp",
+  "Classic Grilled Burger":"PringlesAusClassicGrilledBurger.webp",
+  "Grilled Cheese Toastie":"PringlesAusGrilledCheeseToastie.webp",
+
+  "Booyah":"PringlesBrazilBooyah.webp",
+  "Cheddar & Bacon":"PringlesBrazilCheddar&Bacon.webp",
+  "Chicken Oriental":"PringlesBrazilChickenOriental.webp",
+  "Churrasco":"PringlesBrazilChurrasco.webp",
+  "Costelinha Hot":"PringlesBrazilCostelinhaHot.webp",
+  "Drop Surprise":"PringlesBrazilDropSurprise.webp",
+  "Galinha Caipira":"PringlesBrazilGalinhaCaipira.webp",
+  "Hotdog":"PringlesBrazilHotdog.webp",
+
+  "Crispy Onion Rings":"PringlesCanadaCrispyOnionRings.webp",
+  "Fiery Loaded Nachos":"PringlesCanadaFieryLoadedNachos.webp",
+  "All Dressed":"PringlesCanandaAllDressed.webp",
+
+  "Black Truffle & Sea Salt":"PringlesChina&ThailandBlackTruffle&SeaSalt.jpg",
+
+  "Hong Kong Fish Ball":"PringlesChinaHongKongFishBall.webp",
+
+  "Black Truffle & Butter":"PringlesEuropeBlackTruffle&Butter.webp",
+  "Cheese & Onion":"PringlesEuropeCheese&Onion.webp",
+  "Cream Cheese & Herbs":"PringlesEuropeCreamCheese&Herbs.webp",
+  "Emmental":"PringlesEuropeEmmental.webp",
+  "Fried Chicken Wings":"PringlesEuropeFriedChickenWings.webp",
+  "Grilled Paprika":"PringlesEuropeGrilledPaprika.webp",
+  "Ham & Cheese":"PringlesEuropeHam&Cheese.webp",
+  "Italian Cheese & Black Pepper":"PringlesEuropeItaliancheese&BlackPepper.webp",
+  "Crispy Raclette":"PringlesFranceCrispyRaclette.webp",
+  "Desi Masala Tadka":"PringlesIndiaDesiMasalaTadka.webp",
+  "American Diner Cheeseburger":"PringlesJapanAmericanDinerCheeseburger.png",
+  "Bacon Caesar Salad":"PringlesJapanBaconCaesarSalad.webp",
+  "Beef Kebab":"PringlesJapanBeefKebab.jpg",
+  "Bruschetta":"PringlesJapanBruschetta.webp",
+  "Cheese Carnival":"PringlesJapanCheeseCarnival.webp",
+  "Garlic Shrimp":"PringlesJapanGarlicShrimp.webp",
+  "Grand Canyon French Fries":"PringlesJapanGrandCanyonFrenchFries.webp",
+  "Garlic Seafood":"PringlesJapanGrarlicSeaFood.webp",
+  "Grilled Shrimp":"PringlesJapanGrilledShrimp.webp",
+  "Halloween Happiness Party Crispy Pizza":"PringlesJapanHalloweenHappinessPartyCrispyPizza.webp",
+
+  "Hot & Spicy Seaweed":"PringlesMalaysiaHot&SpicySeaweed.webp",
+
+  "Chicken Kebab":"PringlesNzChickenKebab.webp",
+
+  "Golden Cheesy Fries":"PringlesSingaporeGoldenCheesyFries.webp",
+  "Golden Fried Chicken":"PringlesSingaporeGoldenFriedChicken.webp",
+
+  "Apple Caramel":"PringlesSKAppleCaramel.png",
+
+  "Bangkok Chicken Wing":"PringlesThailandBangkokChickenWing.webp",
+  "Honey Butter":"PringlesThailandHoneyButter.webp",
+  "Larb":"PringlesThailandLarb.webp",
+
+  "Dippers Hint Of Sour Cream & Onion":"PringlesUK&IreDippersHintOfSourCream&Onion.webp",
+  "Dippers Mediterranean Salsa":"PringlesUK&IreDippersMediterraneanSalsa.webp",
+  "Dippers Original":"PringlesUK&IreDippersOriginal.webp",
+  "Dippers Pinch Of Pepper":"PringlesUK&IreDippersPinchOfPepper.webp",
+
+  "Flame Grilled Steak":"PringlesUKFlameGrilledSteak.webp",
+  "Hot & Spicy":"PringlesUKHot&Spicy.webp",
+  "Kebab":"PringlesUKKebab.webp",
+  "Black Truffle & Sea Salt":"PringlesUKBlackTruffle&SeaSalt.jpg",
+
+  "Alter Ego Salsa":"PringlesUSAlterEgoSalsa.webp",
+  "Bacon Ranch":"PringlesUSBaconRanch.png",
+  "Beer Braised Steak":"PringlesUSBeerBraisedSteak.webp",
+  "Beer Can Chicken":"PringlesUSBeerCanChicken.png",
+  "Bourbon BBQ":"PringlesUSBourbonBBQ.webp",
+  "Buffalo Blue Cheese":"PringlesUSBuffaloBlueCheese.webp",
+  "Buffalo Ranch Dip":"PringlesUSBuffaloRanchDip.jpg",
+  "Buffalo Wing":"PringlesUSBuffaloWing.webp",
+  "Butter & Herbs":"PringlesUSButter&Herbs.webp",
+  "Cajun Fries":"PringlesUSCajunFries.png",
+  "Carnitas Taco":"PringlesUSCarnitasTaco.webp",
+  "Cheddar & Sour Cream":"PringlesUSCheddar&SourCream.webp",
+  "Cheddar BBQ":"PringlesUSCheddarBBQ.webp",
+  "Cheesy Garlic Bread":"PringlesUSCheesyGarlicBread.webp",
+  "Cheesy Quesadilla":"PringlesUSCheesyQuesadilla.webp",
+  "Cheez Ummms 4 Cheese":"PringlesUSCheezUmmms4Cheese.webp",
+  "Cheez Ummms Cheddar & Sour Cream":"PringlesUSCheezUmmmsCheddar&SourCream.webp",
+  "Cheez Ummms Mild Jalapeno Cheddar":"PringlesUSCheezUmmmsMildJalapenoCheddar.webp",
+  "Cheez Ummms White Cheddar":"PringlesUSCheezUmmmsWhiteCheddar.webp",
+  "Chicken & Waffles":"PringlesUSChicken&Waffles.webp",
+  "Chile Con Queso":"PringlesUSChileConQueso.webp",
+  "Chili Cheese Fries":"PringlesUSChiliCheeseFries.webp",
+  "Cinnamon & Sugar":"PringlesUSCinnamon&Sugar.webp",
+  "Corn":"PringlesUSCorn.webp",
+  "Enchilada Adobada":"PringlesUSEnchiladaAdobada.webp",
+  "Everything Bagel":"PringlesUSEverythingBagel.webp",
+  "Extra Hot Chili & Lime":"PringlesUSExtraHotChili&Lime.webp",
+  "Extra Rippled":"PringlesUSExtraRippled.webp",
+  "Family Faves Cheddar BBQ":"PringlesUSFamilyFavesCheddarBBQ.webp",
+  "Family Faves Taco Night":"PringlesUSFamilyFavesTacoNight.webp",
+  "Family Faves White Cheddar Pop":"PringlesUSFamilyFavesWhiteCheddarPop.webp",
+  "Fat Free BBQ":"PringlesUSFatFreeBBQ.webp",
+  "Frank's RedHot Buffalo Wings":"PringlesUSFrank'sRedHotBuffaloWings.webp",
+  "Frank's RedHot Chili & Lime":"PringlesUSFrank'sRedHotChili&Lime.webp",
+  "Frank's RedHot Original":"PringlesUSFrank'sRedHotOriginal.webp",
+  "French Fries & Ketchup":"PringlesUSFrenchFries&Ketchup.webp",
+  "French Onion Dip":"PringlesUSFrenchOnionDip.webp",
+  "Fried Onion Rings":"PringlesUSFriedOnionRings.webp",
+  "Ghost Pepper Ranch":"PringlesUSGhostPepperRanch.webp",
+  "Grilled Beer Brat":"PringlesUSGrilledBeerBrat.webp",
+  "Honey Mustard":"PringlesUSHoneyMustard.webp",
+  "Hot Diggity Dog":"PringlesUSHotDiggityDog.webp",
+  "Hot Honey":"PringlesUSHotHoney.webp",
+  "Hot Ones Los Calientes Barbacoa":"PringlesUSHotOnesLosCalientesBarbacoa.webp",
+  "Jalapeno Bacon":"PringlesUSJalapenoBacon.webp",
+  "Las Meras Meras Habaneras":"PringlesUSLasMerasMerasHabaneras.webp"
+
+};
+
+/* CART AND FAVORITES */
+
+let cart=[];
+let favorites=[];
+
+/* GET IMAGE */
+
+function getImage(country, flavor) {
+if (imageMap[flavor]) {
+return `images/${imageMap[flavor]}`;
+}
+return "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Lay%27s_logo_2019.svg/1200px-Lay%27s_logo_2019.svg.png";
+}
+
+/* LOAD COUNTRY */
+
+function loadCountry(country){
+
+let html="";
+
+for(let cat in db[country]){
+
+html+=`<div class="category-title">${cat}</div>`;
+
+html+=`<div class="flavor-grid">`;
+
+db[country][cat].forEach(flavor=>{
+
+let isFaved = favorites.includes(flavor) ? 'active' : '';
+
+html+=`
+
+<div class="card">
+
+<img src="${getImage(country, flavor)}" alt="${flavor}">
+
+<h3>${flavor}</h3>
+
+<div class="desc">Country: ${country}</div>
+<div class="desc">Spice Level: ${randomSpice()}</div>
+
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+    <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${flavor}')">❤️</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${flavor}')">🛒</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+</div>
+
+</div>
+
+`;
+
+});
+
+html+="</div>";
+
+}
+
+document.getElementById("flavorArea").innerHTML=html;
+
+}
+
+/* RANDOM SPICE LEVEL */
+
+function randomSpice(){
+
+const levels=["Low","Medium","Hot","Extreme"];
+
+return levels[Math.floor(Math.random()*levels.length)];
+
+}
+
+/* SEARCH */
+
+function searchFlavor(){
+
+let q=document.getElementById("searchInput").value.toLowerCase();
+
+let result="";
+
+for(let country in db){
+
+for(let cat in db[country]){
+
+db[country][cat].forEach(f=>{
+
+if(f.toLowerCase().includes(q)){
+
+let isFaved = favorites.includes(f) ? 'active' : '';
+
+result+=`
+
+<div class="card">
+
+<img src="${getImage(country, f)}" alt="${f}">
+
+<h3>${f}</h3>
+
+<div class="desc">Country: ${country}</div>
+<div class="desc">Spice Level: ${randomSpice()}</div>
+
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+    <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${f}')">❤️</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${f}')">🛒</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+</div>
+
+</div>
+
+`;
+
+}
+
+});
+
+}
+
+}
+
+document.getElementById("flavorArea").innerHTML=`<div class="flavor-grid">${result}</div>`;
+
+}
+
+/* CHART */
+
+new Chart(document.getElementById("chart"),{
+
+type:"bar",
+
+data:{
+
+labels:["Magic Masala","Ketchup","Paprika","Flamin Hot","Seaweed","BBQ"],
+
+datasets:[{
+
+label:"Popularity",
+
+data:[95,90,88,85,80,82]
+
+}]
+
+}
+
+});
+
+/* FUNCTIONS */
+
+function goHome(){
+
+    window.location.href = "main.html";
+
+}
+
+function showPage(page){
+
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+    document.getElementById(page).classList.add("active");
+
+    if(page==="cart") renderCart();
+
+    if(page==="favorites") renderFavorites();
+
+}
+
+function addItemToCart(item){
+
+    cart.push(item);
+
+    updateCartCount();
+
+    alert(`${item} added to cart!`);
+
+}
+
+function renderCart(){
+
+    let html="";
+
+    if(cart.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>Your cart is empty</p>";
+
+    }else{
+
+        cart.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("cartItems").innerHTML=html;
+
+}
+
+function clearCart(){
+
+    cart=[];
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+    renderCart();
+
+}
+
+function updateCartCount(){
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+}
+
+function toggleFavorite(item){
+
+    if(favorites.includes(item)){
+
+        favorites = favorites.filter(f => f !== item);
+
+    }else{
+
+        favorites.push(item);
+
+    }
+
+    updateFavCount();
+
+    loadCountry('Worldwide');
+
+}
+
+function updateFavCount(){
+
+    document.getElementById("favCount").innerText = favorites.length;
+
+}
+
+function renderFavorites(){
+
+    let html="";
+
+    if(favorites.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>No favorites added yet</p>";
+
+    }else{
+
+        favorites.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("favItems").innerHTML=html;
+
+}
+
+function openFavorites(){
+
+    showPage("favorites");
+
+}
+
+function clearFavorites(){
+
+    favorites=[];
+
+    updateFavCount();
+
+    renderFavorites();
+
+}
+
+function toggleMode(){
+
+    document.body.classList.toggle("light");
+
+    document.body.classList.toggle("dark");
+
+}
+
+function buyItem(){
+
+    window.open('https://www.pringles.com/', '_blank');
+
+}
+
+/* INIT */
+
+loadCountry("Worldwide");
+
+updateCartCount();
+
+updateFavCount();
+
+</script>
+
+</body>
+</html>
+

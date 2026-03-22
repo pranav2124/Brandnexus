@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRANDNEXUS - Main</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#050816,#111827);
+color:#ffffff;
+min-height:100vh;
+}
+
+/* ===== Top Bar ===== */
+.top-bar{
+background:#2806af;
+padding:18px;
+text-align:center;
+box-shadow:0 2px 8px rgb(6, 0, 0);
+}
+
+.logo-text{
+font-size:1.7rem;
+font-weight:700;
+color:#111827;
+letter-spacing:0.1em;
+}
+
+/* ===== Buttons Section ===== */
+.category-section{
+text-align:center;
+margin-top:30px;
+position:relative;
+}
+
+.btn{
+padding:10px 22px;
+margin:5px;
+font-size:1rem;
+font-weight:600;
+border-radius:999px;
+border:none;
+cursor:pointer;
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+color:#fff;
+box-shadow:0 8px 20px rgba(37,99,235,0.4);
+transition:0.2s;
+}
+
+.btn:hover{
+transform:translateY(-2px);
+box-shadow:0 12px 25px rgba(37,99,235,0.55);
+}
+
+/* Dropdown */
+.dropdown{
+display:none;
+margin-top:15px;
+flex-direction:row;
+justify-content:center;
+gap:15px;
+}
+
+.dropdown button{
+margin:0;
+}
+
+/* ===== Main Content ===== */
+.content{
+max-width:900px;
+margin:40px auto 70px;
+padding:35px;
+background:rgba(255,255,255,0.08);
+border-radius:20px;
+backdrop-filter:blur(10px);
+line-height:1.8;
+font-size:1rem;
+box-shadow:0 25px 60px rgba(0,0,0,0.45);
+}
+
+.content h2{
+text-align:center;
+margin-bottom:25px;
+font-size:1.5rem;
+}
+
+/* ===== AI Assist ===== */
+.ai-box{
+position:fixed;
+bottom:20px;
+right:20px;
+width:260px;
+background:#1f2937;
+border-radius:15px;
+padding:15px;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+}
+
+.ai-box h3{
+font-size:1rem;
+margin-bottom:8px;
+}
+
+.ai-box input{
+width:100%;
+padding:8px;
+border-radius:8px;
+border:none;
+margin-bottom:8px;
+}
+
+.ai-box button{
+width:100%;
+padding:8px;
+border:none;
+border-radius:8px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+}
+
+.ai-response{
+margin-top:8px;
+font-size:0.9rem;
+color:#d1d5db;
+}
+</style>
+</head>
+
+<body>
+
+<header class="top-bar">
+<div class="logo-text">BRANDNEXUS</div>
+</header>
+
+<!-- Buttons -->
+<div class="category-section">
+
+<button class="btn" onclick="toggleDropdown()">Category</button>
+
+<div class="dropdown" id="categoryList">
+<button class="btn" onclick="window.location.href='vehicles.html'">Vehicles</button>
+<button class="btn" onclick="window.location.href='PackedFood.html'">Packed Food</button>
+</div>
+
+</div>
+
+<!-- Content -->
+<div class="content">
+
+<h2>Interactive Product Browsing Portal</h2>
+
+<p>
+BRANDNEXUS is an advanced interactive product browsing portal designed to transform the way users explore brands and products online.
+</p>
+
+<p>
+The portal simplifies product discovery by grouping items into meaningful categories and offering brand-specific sections.
+</p>
+
+<p>
+BRANDNEXUS also creates a dynamic connection between consumers and companies through an interactive browsing experience.
+</p>
+
+</div>
+
+<!-- AI Assist -->
+<div class="ai-box">
+
+<h3>AI Assist</h3>
+
+<input type="text" id="aiInput" placeholder="Ask something...">
+
+<button onclick="aiReply()">Ask</button>
+
+<div class="ai-response" id="aiResponse"></div>
+
+</div>
+
+<script>
+
+/* Dropdown */
+function toggleDropdown(){
+let list=document.getElementById("categoryList");
+list.style.display = list.style.display==="flex" ? "none":"flex";
+}
+
+/* Simple AI Assist */
+function aiReply(){
+
+let input=document.getElementById("aiInput").value.toLowerCase();
+let response="I can help you explore categories.";
+
+if(input.includes("electronics"))
+response="Electronics category includes gadgets, mobiles, laptops.";
+
+else if(input.includes("vehicles"))
+response="Vehicles category includes cars, bikes and electric vehicles.";
+
+else if(input.includes("food"))
+response="Packed food includes snacks, ready-to-eat meals and beverages.";
+
+document.getElementById("aiResponse").innerText=response;
+
+}
+
+</script>
+
+</body>
+</html>

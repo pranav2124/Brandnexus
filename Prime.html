@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PRIME Ultimate Explorer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui;
+transition:.3s;
+}
+
+body.dark{
+background:linear-gradient(135deg,#020617,#111827);
+color:rgb(255, 255, 255);
+}
+
+body.light{
+background:#f1f5f9;
+color:black;
+}
+
+.header{
+background:white;
+color:black;
+padding: 30px 20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:10;
+}
+
+.header{
+background: linear-gradient(135deg, #000000 0%, #000000 40%, #000000 40%, #000000 50%, #ffffff 50%, #ffffff 100%), linear-gradient(45deg, #000000 0%, #000000 40%, transparent 40%, transparent 50%, #ffffff 50%, #ffffff 100%);
+background-blend-mode: overlay;
+color:black;
+padding: 35px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:10;
+position:relative;
+}
+
+.brand{
+font-size:32px;
+font-weight:900;
+letter-spacing:3px;
+color:grey;
+}
+
+/* HOME BUTTON */
+
+.home-btn, .nav-btn{
+background:#000803;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+margin-right:10px;
+}
+
+.home-btn:hover, .nav-btn:hover{
+background:#000502;
+transform:scale(1.05);
+}
+
+/* SEARCH */
+
+.search{
+margin-top:10px;
+}
+
+.search input{
+padding:10px 16px;
+width:280px;
+border-radius:25px;
+border:none;
+}
+
+/* SLIDER */
+
+.country-slider{
+display:flex;
+overflow-x:auto;
+gap:12px;
+padding:15px;
+}
+
+.country-slider::-webkit-scrollbar{
+display:none;
+}
+
+.country-btn{
+background:#000903;
+color:white;
+padding:8px 16px;
+border:none;
+border-radius:25px;
+cursor:pointer;
+}
+
+.country-btn:hover{
+background:#000301;
+transform:scale(1.05);
+}
+
+/* GRID */
+
+.category-title{
+font-size:24px;
+margin:40px 0 10px 5%;
+font-weight:bold;
+}
+
+.flavor-grid{
+width:90%;
+margin:auto;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:25px;
+}
+
+/* CARD */
+
+.card{
+background:rgba(255,255,255,0.08);
+padding:15px;
+border-radius:15px;
+text-align:center;
+backdrop-filter:blur(8px);
+cursor:pointer;
+}
+
+.card:hover{
+transform:translateY(-6px);
+box-shadow:0 0 25px rgba(34, 197, 94, 0.5);
+}
+
+.card img{
+width:100%;
+height:150px;
+object-fit:contain;
+}
+
+.desc{
+font-size:13px;
+opacity:.9;
+margin-top:6px;
+}
+
+/* CHART */
+
+.chart-section{
+width:80%;
+margin:50px auto;
+}
+
+/* PAGE */
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* CART */
+
+.cart-container{
+width:80%;
+margin:20px auto;
+}
+
+/* LEADERBOARD */
+
+.leaderboard{
+width:80%;
+margin:30px auto;
+}
+
+/* TABLE */
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+td,th{
+border:1px solid gray;
+padding:10px;
+text-align:center;
+}
+
+/* PRODUCT PAGE */
+
+.product-detail{
+text-align:center;
+margin-top:30px;
+}
+
+.product-detail img{
+width:200px;
+margin:20px 0;
+}
+
+/* FAVORITE BUTTON */
+
+.fav-btn{
+background:none;
+border:none;
+font-size:20px;
+cursor:pointer;
+margin-top:10px;
+padding:5px;
+transition:.3s;
+}
+
+.fav-btn:hover{
+transform:scale(1.2);
+}
+
+.fav-btn.active{
+color:#ff6b6b;
+}
+
+/* HEADER LAYOUT */
+
+.header-left{
+display:flex;
+gap:10px;
+align-items:center;
+position:absolute;
+left:20px;
+}
+
+.header-right{
+display:flex;
+gap: 15px;
+align-items:center;
+position:absolute;
+right:20px;
+}
+
+.brand{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+}
+
+</style>
+
+</head>
+
+<body class="dark">
+
+<header class="header">
+    <div class="header-left">
+        <button class="home-btn" onclick="goHome()"> HOME</button>
+    </div>
+    <div class="brand">BRANDNEXUS - PRIME</div>
+    <div class="header-right">
+        <button class="nav-btn" onclick="showPage('cart')">🛒 Cart (<span id="headerCartCount">0</span>)</button>
+        <button class="nav-btn" onclick="openFavorites()">❤️ Fav (<span id="favCount">0</span>)</button>
+        <button class="nav-btn" onclick="toggleMode()">🌗 Theme</button>
+    </div>
+</header>
+
+<!-- EXPLORER PAGE -->
+<div id="explorer" class="page active">
+
+    <div class="search" style="text-align:center;margin:20px 0;">
+        <input id="searchInput" placeholder="Search PRIME flavors..." onkeyup="searchDrink()">
+    </div>
+
+    <!-- COUNTRY FILTER -->
+    <div class="country-slider">
+        <button class="country-btn" onclick="loadRegion('All')">All</button>
+        <button class="country-btn" onclick="loadRegion('Hydration')">Hydration</button>
+        <button class="country-btn" onclick="loadRegion('Energy')">Energy</button>
+        <button class="country-btn" onclick="loadRegion('Promotional')">Promotional</button>
+    </div>
+
+    <div id="drinkArea"></div>
+
+    <!-- CHART -->
+    <div class="chart-section">
+        <h2>🔥 Popular PRIME Flavors</h2>
+        <canvas id="chart"></canvas>
+    </div>
+
+</div>
+
+<!-- CART PAGE -->
+<div id="cart" class="page">
+    <h2 style="text-align:center;margin-top:20px;">🛒 Your Cart</h2>
+    <div class="cart-container" id="cartItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearCart()" style="background:#ff6b6b;">Clear Cart</button>
+    </div>
+</div>
+
+<!-- FAVORITES PAGE -->
+<div id="favorites" class="page">
+    <h2 style="text-align:center;margin-top:20px;">❤️ Your Favorites</h2>
+    <div class="cart-container" id="favItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearFavorites()" style="background:#ff6b6b;">Clear Favorites</button>
+    </div>
+</div>
+
+<script>
+
+    function goHome(){
+        window.location.href = "main.html";
+    }
+
+    /* DATABASE */
+
+    const db = {
+        Hydration:{
+            "PRIME Hydration":[
+                "Blue Raspberry",
+                "Lemon Lime",
+                "Tropical Punch",
+                "Orange",
+                "Grape",
+                "Ice Pop",
+                "Meta Moon",
+                "Strawberry Watermelon"
+            ]
+        },
+        Energy:{
+            "PRIME Energy":[
+                "Blue Raspberry Energy",
+                "Strawberry Watermelon Energy",
+                "Tropical Punch Energy",
+                "Lemon Lime Energy",
+                "Orange Mango Energy"
+            ]
+        },
+        Promotional:{
+            "PRIME Promotional":[
+                "Blue Raspberry Promotional",
+                "Strawberry Watermelon Promotional",
+                "Tropical Punch Promotional",
+                "Lemon Lime Promotional",
+                "Orange Mango Promotional"
+            ]
+        }
+
+    };
+
+    /* IMAGE MAP */
+
+    const imageMap = {
+        "Blue Raspberry":"blue.png",
+        "Lemon Lime":"lemon.png",
+        "Tropical Punch":"tropical.png",
+        "Orange":"orange.png",
+        "Grape":"grape.png",
+        "Ice Pop":"icepop.png",
+        "Meta Moon":"meta.png",
+        "Strawberry Watermelon":"strawberry.png",
+        "Blue Raspberry Energy":"blue_energy.png",
+        "Strawberry Watermelon Energy":"straw_energy.png",
+        "Tropical Punch Energy":"trop_energy.png",
+        "Lemon Lime Energy":"lemon_energy.png",
+        "Orange Mango Energy":"orange_energy.png"
+    };
+
+    let cart=[];
+    let favorites=[];
+
+    /* GET IMAGE */
+
+    function getImage(name){
+        if(imageMap[name]){
+            return "images/" + imageMap[name];
+        }
+        return "https://upload.wikimedia.org/wikipedia/commons/3/3a/Gray_cup.svg";
+    }
+
+    /* LOAD REGION - EXPLORER */
+
+    function loadRegion(region){
+        let html="";
+        if(region==="All"){
+            for(let r in db){
+                html += renderSection(r);
+            }
+        }else{
+            html += renderSection(region);
+        }
+        document.getElementById("drinkArea").innerHTML = html;
+    }
+
+    /* RENDER SECTION */
+
+    function renderSection(region){
+        let html="";
+        for(let cat in db[region]){
+            html+=`<div class="category-title">${cat}</div>`;
+            html+=`<div class="flavor-grid">`;
+            db[region][cat].forEach(item=>{
+                let isFaved = favorites.includes(item) ? 'active' : '';
+                html+=`
+                <div class="card" onclick="exploreFlavor('${item}')">
+                    <img src="${getImage(item)}">
+                    <h3>${item}</h3>
+                    <div class="desc">Category: ${region}</div>
+                    <div class="desc">Energy Level: ${randomEnergy()}</div>
+                    <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+                        <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${item}')">❤️</button>
+                        <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${item}')">🛒</button>
+                        <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+                    </div>
+                </div>
+                `;
+            });
+            html+="</div>";
+        }
+        return html;
+    }
+
+    /* RANDOM ENERGY */
+
+    function randomEnergy(){
+        const levels=["Low","Medium","High","Extreme"];
+        return levels[Math.floor(Math.random()*levels.length)];
+    }
+
+    /* SEARCH DRINK */
+
+    function searchDrink(){
+        let q = document.getElementById("searchInput").value.toLowerCase();
+        let result="";
+        for(let region in db){
+            for(let cat in db[region]){
+                db[region][cat].forEach(item=>{
+                    if(item.toLowerCase().includes(q)){
+                        let isFaved = favorites.includes(item) ? 'active' : '';
+                        result+=`
+                        <div class="card" onclick="exploreFlavor('${item}')">
+                            <img src="${getImage(item)}">
+                            <h3>${item}</h3>
+                            <div class="desc">Category: ${region}</div>
+                            <div class="desc">Energy Level: ${randomEnergy()}</div>
+                            <div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+                                <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${item}')">❤️</button>
+                                <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${item}')">🛒</button>
+                                <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+                            </div>
+                        </div>
+                        `;
+                    }
+                });
+            }
+        }
+        document.getElementById("drinkArea").innerHTML = `<div class="flavor-grid">${result}</div>`;
+    }
+
+    /* NAVIGATION */
+
+    function showPage(page){
+        document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+        document.getElementById(page).classList.add("active");
+        if(page==="cart") renderCart();
+        if(page==="favorites") renderFavorites();
+    }
+
+    /* EXPLORE FLAVOR */
+
+    function exploreFlavor(flavor){
+        alert(`Explored: ${flavor}`);
+    }
+
+    /* CART FUNCTIONS */
+
+    function addItemToCart(item){
+        cart.push(item);
+        updateCartCount();
+        alert(`${item} added to cart!`);
+    }
+
+    function renderCart(){
+        let html="";
+        if(cart.length === 0){
+            html = "<p style='text-align:center;margin-top:20px;'>Your cart is empty</p>";
+        }else{
+            cart.forEach((item,idx)=>{
+                html+=`<p>${idx+1}. ${item}</p>`;
+            });
+        }
+        document.getElementById("cartItems").innerHTML=html;
+    }
+
+    function clearCart(){
+        cart=[];
+        document.getElementById("headerCartCount").innerText=cart.length;
+        renderCart();
+    }
+    
+    function updateCartCount(){
+        document.getElementById("headerCartCount").innerText=cart.length;
+    }
+    
+    /* FAVORITE SYSTEM */
+    
+    function toggleFavorite(item){
+        if(favorites.includes(item)){
+            favorites = favorites.filter(f => f !== item);
+        }else{
+            favorites.push(item);
+        }
+        updateFavCount();
+        loadRegion('All');
+    }
+    
+    function updateFavCount(){
+        document.getElementById("favCount").innerText = favorites.length;
+    }
+    
+    function renderFavorites(){
+        let html="";
+        if(favorites.length === 0){
+            html = "<p style='text-align:center;margin-top:20px;'>No favorites added yet</p>";
+        }else{
+            favorites.forEach((item,idx)=>{
+                html+=`<p>${idx+1}. ${item}</p>`;
+            });
+        }
+        document.getElementById("favItems").innerHTML=html;
+    }
+    
+    function openFavorites(){
+        showPage("favorites");
+    }
+    
+    function clearFavorites(){
+        favorites=[];
+        updateFavCount();
+        renderFavorites();
+    }
+
+    /* BUY FUNCTION */
+
+    function buyItem(){
+        window.open('https://www.drinkprime.com/', '_blank');
+    }
+
+    /* THEME */
+
+    function toggleMode(){
+        document.body.classList.toggle("light");
+        document.body.classList.toggle("dark");
+    }
+
+    /* CHART */
+
+    let chartInstance = null;
+
+    function initChart(){
+        const ctx = document.getElementById("chart");
+        if(chartInstance){
+            chartInstance.destroy();
+        }
+        chartInstance = new Chart(ctx,{
+            type:"pie",
+            data:{
+                labels:["Blue Raspberry","Tropical Punch","Ice Pop","Meta Moon","Lemon Lime"],
+                datasets:[{
+                    label:"Popularity %",
+                    data:[98,95,93,90,88],
+                    backgroundColor:["#ff6b6b","#ffa500","#4ecdc4","#45b7d1","#96ceb4"]
+                }]
+            }
+        });
+    }
+
+    /* INIT */
+
+    loadRegion("All");
+    updateCartCount();
+    updateFavCount();
+    setTimeout(initChart, 500);
+
+</script>
+
+</body>
+</html>

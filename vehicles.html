@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRANDNEXUS - Vehicles</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#050816,#111827);
+color:white;
+min-height:100vh;
+}
+
+/* Top Bar */
+
+.top-bar{
+background:white;
+padding:18px;
+text-align:center;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.logo{
+font-size:1.7rem;
+font-weight:700;
+letter-spacing:0.1em;
+color:#111827;
+}
+
+/* Buttons Area */
+
+.vehicle-section{
+display:flex;
+justify-content:center;
+gap:20px;
+margin-top:40px;
+position:relative;
+}
+
+/* Buttons */
+
+.btn{
+padding:10px 25px;
+font-size:1rem;
+font-weight:600;
+border:none;
+border-radius:999px;
+cursor:pointer;
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+color:white;
+box-shadow:0 8px 20px rgba(37,99,235,0.4);
+transition:all 0.5s ease;
+}
+
+/* Hide button */
+
+.hide{
+opacity:0;
+pointer-events:none;
+transform:scale(0.8);
+}
+
+/* Brand Lists */
+
+.dropdown{
+display:none;
+text-align:center;
+margin-top:30px;
+}
+
+.dropdown button{
+margin:8px;
+}
+
+/* Description */
+
+.description{
+max-width:800px;
+margin:40px auto;
+text-align:center;
+line-height:1.7;
+font-size:0.95rem;
+color:#d1d5db;
+padding:0 20px;
+}
+
+/* AI Assist */
+
+.ai-box{
+position:fixed;
+bottom:20px;
+right:20px;
+width:260px;
+background:#1f2937;
+border-radius:15px;
+padding:15px;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+}
+
+.ai-box input{
+width:100%;
+padding:8px;
+border-radius:8px;
+border:none;
+margin-bottom:10px;
+}
+
+.ai-box button{
+width:100%;
+padding:8px;
+border:none;
+border-radius:8px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+}
+
+.voice-btn{
+margin-top:10px;
+}
+
+.ai-response{
+margin-top:8px;
+font-size:0.9rem;
+color:#d1d5db;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="top-bar">
+<div class="logo">BRANDNEXUS</div>
+</header>
+
+<div class="vehicle-section">
+
+<button id="carsBtn" class="btn" onclick="toggleCars()">Cars</button>
+<button id="bikesBtn" class="btn" onclick="toggleBikes()">Bikes</button>
+
+</div>
+
+<div class="dropdown" id="carsList">
+<button class="btn" onclick="location.href='bmw.html'">BMW</button>
+<button class="btn" onclick="location.href='skoda.html'">Skoda</button>
+</div>
+
+<div class="dropdown" id="bikesList">
+<button class="btn" onclick="location.href='Kawasaki.html'">Kawasaki</button>
+<button class="btn" onclick="location.href='Ducati.html'">Ducati</button>
+</div>
+
+<div class="description" id="brandDescription"></div>
+
+<!-- AI Assist -->
+
+<div class="ai-box">
+
+<h3>AI Assist</h3>
+
+<input type="text" id="aiInput" placeholder="Ask about vehicles...">
+
+<button onclick="aiReply()">Ask</button>
+
+<button class="voice-btn" onclick="voiceSearch()">🎤 Voice</button>
+
+<div class="ai-response" id="aiResponse"></div>
+
+</div>
+
+<script>
+
+let carsOpen=false;
+let bikesOpen=false;
+
+/* Cars Toggle */
+
+function toggleCars(){
+
+let cars=document.getElementById("carsBtn");
+let bikes=document.getElementById("bikesBtn");
+
+if(!carsOpen){
+
+document.getElementById("carsList").style.display="block";
+document.getElementById("bikesList").style.display="none";
+
+bikes.classList.add("hide");
+
+document.getElementById("brandDescription").innerText=
+"BMW and Skoda are one of the two respected European automobile brands known for engineering quality and reliability. BMW, which stands for Bayerische Motoren Werke, is a German luxury automobile manufacturer famous for producing performance-oriented vehicles that combine power, comfort, and advanced technology. Many BMW cars are designed with a focus on driving pleasure, often featuring powerful engines, premium interiors, and innovative safety systems. Skoda is another European brand originally founded in the Czech Republic. Today it operates under the Volkswagen Group and is known for producing practical, reliable, and affordable cars. Skoda vehicles are popular among families and everyday drivers because they offer spacious interiors, strong build quality, and efficient engines while maintaining good value for money.";
+carsOpen=true;
+bikesOpen=false;
+
+}else{
+
+resetButtons();
+
+}
+
+}
+
+/* Bikes Toggle */
+
+function toggleBikes(){
+
+let cars=document.getElementById("carsBtn");
+let bikes=document.getElementById("bikesBtn");
+
+if(!bikesOpen){
+
+document.getElementById("bikesList").style.display="block";
+document.getElementById("carsList").style.display="none";
+
+cars.classList.add("hide");
+
+document.getElementById("brandDescription").innerText=
+"Kawasaki and Ducati are well-known motorcycle manufacturers recognized for performance, engineering, and innovation in the global biking industry. Kawasaki is a Japanese company famous for producing high-performance sport motorcycles that are popular among racing enthusiasts and professional riders. Many Kawasaki bikes are designed for speed, power, and aggressive styling, making them popular among riders who enjoy thrilling performance. Ducati is an Italian motorcycle brand that focuses heavily on premium design and racing technology. Ducati motorcycles are widely admired for their distinctive Italian styling, advanced engineering, and strong racing heritage, especially in international superbike championships. These bikes are often associated with high performance and precision handling.";
+bikesOpen=true;
+carsOpen=false;
+
+}else{
+
+resetButtons();
+
+}
+
+}
+
+/* Reset */
+
+function resetButtons(){
+
+document.getElementById("carsList").style.display="none";
+document.getElementById("bikesList").style.display="none";
+
+document.getElementById("carsBtn").classList.remove("hide");
+document.getElementById("bikesBtn").classList.remove("hide");
+
+document.getElementById("brandDescription").innerText="";
+
+carsOpen=false;
+bikesOpen=false;
+
+}
+
+/* AI Assist */
+
+function aiReply(){
+
+let input=document.getElementById("aiInput").value.toLowerCase();
+let response="Ask about vehicle brands.";
+
+if(input.includes("bmw"))
+response="BMW is a luxury German automobile brand.";
+
+else if(input.includes("skoda"))
+response="Skoda produces reliable and practical cars.";
+
+else if(input.includes("volkswagen"))
+response="Volkswagen is known for quality engineering.";
+
+else if(input.includes("kawasaki"))
+response="Kawasaki produces high-performance sport bikes.";
+
+else if(input.includes("ducati"))
+response="Ducati is famous for Italian superbikes.";
+
+else if(input.includes("honda"))
+response="Honda makes reliable motorcycles worldwide.";
+
+document.getElementById("aiResponse").innerText=response;
+
+}
+
+/* Voice Assist */
+
+function voiceSearch(){
+
+const recognition=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+recognition.start();
+
+recognition.onresult=function(event){
+
+let speech=event.results[0][0].transcript;
+document.getElementById("aiInput").value=speech;
+
+};
+
+}
+
+</script>
+
+</body>
+</html>

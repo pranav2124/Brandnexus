@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRANDNEXUS - Packed Food</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#050816,#111827);
+color:white;
+min-height:100vh;
+}
+
+/* Top Bar */
+
+.top-bar{
+background:white;
+padding:18px;
+text-align:center;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.logo{
+font-size:1.7rem;
+font-weight:700;
+letter-spacing:0.1em;
+color:#111827;
+}
+
+/* Buttons Area */
+
+.vehicle-section{
+display:flex;
+justify-content:center;
+gap:20px;
+margin-top:40px;
+position:relative;
+}
+
+/* Buttons */
+
+.btn{
+padding:10px 25px;
+font-size:1rem;
+font-weight:600;
+border:none;
+border-radius:999px;
+cursor:pointer;
+background:linear-gradient(135deg,#2563eb,#1d4ed8);
+color:white;
+box-shadow:0 8px 20px rgba(37,99,235,0.4);
+transition:all 0.5s ease;
+}
+
+/* Hide button */
+
+.hide{
+opacity:0;
+pointer-events:none;
+transform:scale(0.8);
+}
+
+/* Brand Lists */
+
+.dropdown{
+display:none;
+text-align:center;
+margin-top:30px;
+}
+
+.dropdown button{
+margin:8px;
+}
+
+/* Description */
+
+.description{
+max-width:800px;
+margin:40px auto;
+text-align:center;
+line-height:1.7;
+font-size:0.95rem;
+color:#d1d5db;
+padding:0 20px;
+}
+
+/* AI Assist */
+
+.ai-box{
+position:fixed;
+bottom:20px;
+right:20px;
+width:260px;
+background:#1f2937;
+border-radius:15px;
+padding:15px;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+}
+
+.ai-box input{
+width:100%;
+padding:8px;
+border-radius:8px;
+border:none;
+margin-bottom:10px;
+}
+
+.ai-box button{
+width:100%;
+padding:8px;
+border:none;
+border-radius:8px;
+background:#2563eb;
+color:white;
+cursor:pointer;
+}
+
+.voice-btn{
+margin-top:10px;
+}
+
+.ai-response{
+margin-top:8px;
+font-size:0.9rem;
+color:#d1d5db;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="top-bar">
+<div class="logo">BRANDNEXUS</div>
+</header>
+
+<div class="vehicle-section">
+
+<button id="ChipsBtn" class="btn" onclick="toggleChips()">Chips</button>
+<button id="DrinksBtn" class="btn" onclick="toggleDrinks()">Drinks</button>
+
+</div>
+
+<div class="dropdown" id="ChipsList">
+<button class="btn" onclick="location.href='Lays1.html'">Lay's</button>
+<button class="btn" onclick="location.href='Pringles.html'">Pringles</button>
+</div>
+
+<div class="dropdown" id="DrinksList">
+<button class="btn" onclick="location.href='Prime.html'">Prime</button>
+<button class="btn" onclick="location.href='Monster.html'">Monster</button>
+</div>
+
+<div class="description" id="brandDescription"></div>
+
+<!-- AI Assist -->
+
+<div class="ai-box">
+
+<h3>AI Assist</h3>
+
+<input type="text" id="aiInput" placeholder="Ask about Packed food...">
+
+<button onclick="aiReply()">Ask</button>
+
+<button class="voice-btn" onclick="voiceSearch()">🎤 Voice</button>
+
+<div class="ai-response" id="aiResponse"></div>
+
+</div>
+
+<script>
+
+let ChipsOpen=false;
+let DrinksOpen=false;
+
+/* Chips Toggle */
+
+function toggleChips(){
+
+let chips=document.getElementById("ChipsBtn");
+let drinks=document.getElementById("DrinksBtn");
+
+if(!ChipsOpen){
+
+document.getElementById("ChipsList").style.display="block";
+document.getElementById("DrinksList").style.display="none";
+
+drinks.classList.add("hide");
+
+document.getElementById("brandDescription").innerText=
+"Lay's and Pringles are two of the most recognizable snack brands in the global potato chip market. Both brands have built strong reputations through innovation, distinctive flavors, and worldwide availability. Lays is a popular potato chip brand owned by PepsiCo and produced by its snack division, Frito-Lay. The brand traces its origins back to 1932, when businessman Herman W. Lay began selling potato chips in the United States. Over time, Lays expanded internationally and became one of the world’s leading snack brands. Known for its thin, crispy chips made from sliced potatoes, Lays offers a wide range of flavors tailored to regional tastes, such as classic salted, barbecue, sour cream and onion, and region-specific varieties. Today, Lays products are sold in many countries and remain a staple snack in supermarkets, vending machines, and convenience stores worldwide.";
+ChipsOpen=true;
+DrinksOpen=false;
+
+}else{
+
+resetButtons();
+
+}
+
+}
+
+/* Drinks Toggle */
+
+function toggleDrinks(){
+
+let chips=document.getElementById("ChipsBtn");
+let drinks=document.getElementById("DrinksBtn");
+
+if(!DrinksOpen){
+
+document.getElementById("DrinksList").style.display="block";
+document.getElementById("ChipsList").style.display="none";
+
+drinks.classList.add("hide");
+
+document.getElementById("brandDescription").innerText=
+"Prime Energy and Monster Energy are popular energy drink brands designed to boost energy, alertness, and focus. These drinks are widely consumed by athletes, gamers, and people who need an extra burst of energy during busy or demanding activities.";
+DrinksOpen=true;
+ChipsOpen=false;
+
+}else{
+
+resetButtons();
+
+}
+
+}
+
+/* Reset */
+
+function resetButtons(){
+
+document.getElementById("ChipsList").style.display="none";
+document.getElementById("DrinksList").style.display="none";
+
+document.getElementById("ChipsBtn").classList.remove("hide");
+document.getElementById("DrinksBtn").classList.remove("hide");
+
+document.getElementById("brandDescription").innerText="";
+
+ChipsOpen=false;
+DrinksOpen=false;
+
+}
+
+/* AI Assist */
+
+function aiReply(){
+
+let input=document.getElementById("aiInput").value.toLowerCase();
+let response="Ask about packed food brands.";
+
+if(input.includes("Lays"))
+response="Lays is a popular potato chip brand.";
+
+else if(input.includes("Pringles"))
+response="Pringles is a well-known brand of stacked potato chips.";
+
+else if(input.includes("Doritos"))
+response="Doritos is a popular brand of tortilla chips.";
+
+else if(input.includes("Prime"))
+response="Kawasaki produces high-performance sport bikes.";
+
+else if(input.includes("Monster"))
+response="Ducati is famous for Italian superbikes.";
+
+else if(input.includes("Red Bull"))
+response="Honda makes reliable motorcycles worldwide.";
+
+document.getElementById("aiResponse").innerText=response;
+
+}
+
+/* Voice Assist */
+
+function voiceSearch(){
+
+const recognition=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+recognition.start();
+
+recognition.onresult=function(event){
+
+let speech=event.results[0][0].transcript;
+document.getElementById("aiInput").value=speech;
+
+};
+
+}
+
+</script>
+
+</body>
+</html>

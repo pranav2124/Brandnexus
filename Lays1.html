@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BRANDNEXUS Lay's Global Explorer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui;
+}
+
+body.dark{
+background:linear-gradient(135deg,#020617,#111827);
+color:rgb(255, 255, 255);
+}
+
+body.light{
+background:#f1f5f9;
+color:black;
+}
+
+/* HEADER */
+
+.header{
+background: linear-gradient(135deg, #F6B116 0%, #F6B116 40%, #ffffff 40%, #ffffff 50%, #ffffff 50%, #ffffff 100%), linear-gradient(45deg, #FBAD18 0%, #FBAD18 40%, transparent 40%, transparent 50%, #ffffff 50%, #ffffff 100%);
+background-blend-mode: overlay;
+color:black;
+padding: 35px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:10;
+position:relative;
+}
+
+.brand{
+font-size:32px;
+font-weight:900;
+letter-spacing:3px;
+}
+
+/* HOME BUTTON */
+
+.home-btn, .nav-btn{
+background:#000803;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+margin-right:10px;
+}
+
+.home-btn:hover, .nav-btn:hover{
+background:#000502;
+transform:scale(1.05);
+}
+
+/* SEARCH */
+
+.search{
+margin-top:10px;
+}
+
+.search input{
+padding:10px 16px;
+width:280px;
+border-radius:25px;
+border:none;
+}
+
+/* HEADER LAYOUT */
+
+.header-left{
+display:flex;
+gap:10px;
+align-items:center;
+position:absolute;
+left:20px;
+}
+
+.header-right{
+display:flex;
+gap: 15px;
+align-items:center;
+position:absolute;
+right:20px;
+}
+
+.brand{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+}
+
+/* NETFLIX STYLE SLIDER */
+
+.country-slider{
+display:flex;
+overflow-x:auto;
+gap:12px;
+padding:15px;
+scroll-behavior:smooth;
+}
+
+.country-slider::-webkit-scrollbar{
+display:none;
+}
+
+.country-btn{
+background:#2563eb;
+color:white;
+padding:8px 16px;
+border:none;
+border-radius:25px;
+cursor:pointer;
+white-space:nowrap;
+transition:.3s;
+}
+
+.country-btn:hover{
+background:#1e40af;
+transform:scale(1.05);
+}
+
+/* CATEGORY */
+
+.category-title{
+font-size:24px;
+margin:40px 0 10px 5%;
+font-weight:bold;
+}
+
+/* GRID */
+
+.flavor-grid{
+width:90%;
+margin:auto;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:25px;
+}
+
+/* CARD */
+
+.card{
+background:rgba(255,255,255,0.08);
+padding:15px;
+border-radius:15px;
+text-align:center;
+backdrop-filter:blur(8px);
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-6px);
+}
+
+.card img{
+width:100%;
+height:140px;
+object-fit:contain;
+}
+
+.desc{
+font-size:13px;
+opacity:.9;
+margin-top:6px;
+}
+
+/* FAVORITE BUTTON */
+
+.fav-btn{
+background:none;
+border:none;
+font-size:20px;
+cursor:pointer;
+margin-top:10px;
+padding:5px;
+transition:.3s;
+}
+
+.fav-btn:hover{
+transform:scale(1.2);
+}
+
+.fav-btn.active{
+color:#ff6b6b;
+}
+
+/* PAGE */
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* CART */
+
+.cart-container{
+width:80%;
+margin:20px auto;
+}
+
+/* MAP */
+
+.map{
+text-align:center;
+margin:50px auto;
+}
+
+.map img{
+width:80%;
+max-width:900px;
+cursor:pointer;
+}
+
+/* CHART */
+
+.chart-section{
+width:80%;
+margin:50px auto;
+}
+
+</style>
+
+</head>
+
+<body class="dark">
+
+<header class="header">
+    <div class="header-left">
+        <button class="home-btn" onclick="goHome()"> HOME</button>
+    </div>
+    <div class="brand">BRANDNEXUS - LAYS</div>
+    <div class="header-right">
+        <button class="nav-btn" onclick="showPage('cart')">🛒 Cart (<span id="headerCartCount">0</span>)</button>
+        <button class="nav-btn" onclick="openFavorites()">❤️ Fav (<span id="favCount">0</span>)</button>
+        <button class="nav-btn" onclick="toggleMode()">🌗 Theme</button>
+    </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search" style="text-align:center;margin:20px 0;">
+    <input id="searchInput" placeholder="Search global Lay's flavors..." onkeyup="searchFlavor()">
+</div>
+
+<!-- EXPLORER PAGE -->
+<div id="explorer" class="page active">
+
+<!-- COUNTRY SLIDER -->
+
+<div class="country-slider">
+
+<button class="country-btn" onclick="loadCountry('Belgium')">🇧🇪 Belgium</button>
+<button class="country-btn" onclick="loadCountry('Brazil')">🇧🇷 Brazil</button>
+<button class="country-btn" onclick="loadCountry('Canada')">🇨🇦 Canada</button>
+<button class="country-btn" onclick="loadCountry('China')">🇨🇳 China</button>
+<button class="country-btn" onclick="loadCountry('Egypt')">🇪🇬 Egypt</button>
+<button class="country-btn" onclick="loadCountry('France')">🇫🇷 France</button>
+<button class="country-btn" onclick="loadCountry('Germany')">🇩🇪 Germany</button>
+<button class="country-btn" onclick="loadCountry('GreeceCyprus')">🇬🇷 Greece & Cyprus</button>
+<button class="country-btn" onclick="loadCountry('India')">🇮🇳 India</button>
+<button class="country-btn" onclick="loadCountry('Indonesia')">🌏 SE Asia</button>
+<button class="country-btn" onclick="loadCountry('Mauritius')">🇲🇺 Mauritius</button>
+<button class="country-btn" onclick="loadCountry('Mexico')">🇲🇽 Mexico</button>
+<button class="country-btn" onclick="loadCountry('Netherlands')">🇳🇱 Netherlands</button>
+
+</div>
+
+<div id="flavorArea"></div>
+
+<!-- WORLD MAP -->
+
+<div class="map">
+
+<h2>🌍 Clickable World Map Explorer</h2>
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/8/80/World_map_-_low_resolution.svg" usemap="#world">
+
+<map name="world">
+
+<area shape="rect" coords="200,200,320,320" onclick="loadCountry('Canada')" href="#">
+<area shape="rect" coords="320,260,420,360" onclick="loadCountry('Mexico')" href="#">
+<area shape="rect" coords="600,220,680,320" onclick="loadCountry('France')" href="#">
+<area shape="rect" coords="700,230,760,320" onclick="loadCountry('Germany')" href="#">
+<area shape="rect" coords="780,260,860,340" onclick="loadCountry('India')" href="#">
+<area shape="rect" coords="860,240,930,330" onclick="loadCountry('China')" href="#">
+
+</map>
+
+</div>
+
+<!-- CHART -->
+
+<div class="chart-section">
+
+<h2>Lay's Flavor Popularity</h2>
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<!-- IMAGE GALLERY -->
+<div class="chips-container">
+
+<img src="images/BelgiumLaysNaturel.avif" alt="Naturel">
+<img src="images/BelgiumLaysPaprika.jpg" alt="Paprika">
+<img src="images/BelgiumLaysHeinzTomatoKetchup.png" alt="Heinz Tomato Ketchup">
+<img src="images/BelgiumLaysPickles.png" alt="Pickles">
+<img src="images/BelgiumLaysBarbequeHam.webp" alt="Barbecue Ham">
+<img src="images/BelgiumLaysClassicBurger.png" alt="Classic Burger">
+<img src="images/BelgiumLaysBolognaise.png" alt="Bolognese">
+<img src="images/BelgiumLaysRoastedChicken.jpg" alt="Roasted Chicken">
+
+<img src="images/BelgiumLaysFriesAndalouseIconicLocalFlavours.jpg" alt="Fries Andalouse">
+<img src="images/BelgiumLaysFriesMayoIconicLocalFlavours.jpg" alt="Fries Mayo">
+
+<img src="images/BelgiumLaysNaturelMax.png" alt="Naturel Max">
+<img src="images/BelgiumLaysSmokyPaprikaMax.jpg" alt="Smoky Paprika">
+<img src="images/BelgiumLaysSalt&BlackPepperMax.png" alt="Salt & Black Pepper">
+<img src="images/BelgiumLaysPicklesMax.png" alt="Pickles Max">
+<img src="images/BelgiumLaysCheddar&OnionMax.png" alt="Cheddar & Onion">
+
+<img src="images/BelgiumLaysFlaminHotMax.png" alt="Flamin Hot">
+<img src="images/BelgiumLaysRedSweetChilliMax.jpg" alt="Red Sweet Chilli">
+<img src="images/BelgiumRoastedOnion&SourCreamMax.png" alt="Roasted Onion & Sour Cream">
+
+<img src="images/BelgiumLaysHotChickenWingsMaxStrong.png" alt="Hot Chicken Wings">
+<img src="images/BelgiumLaysChilli&LimeMaxStrong.png" alt="Chilli & Lime">
+<img src="images/BelgiumLaysJalapeno&CheeseStrong.webp" alt="Jalapeno & Cheese">
+
+<img src="images/BelgiumLaysSpareRibsMaxDoubleCrunch.webp" alt="Spareribs">
+<img src="images/BelgiumLaysRedSweetChilliMaxDoubleCrunch.jpg" alt="Red Sweet Chilli">
+
+<img src="images/BelgiumLaysAmericanBBQSuperChipsDeep.webp" alt="American BBQ">
+<img src="images/BelgiumLaysSweetChilliSuperChipsDeep.webp" alt="Sweet Chilli">
+
+<img src="images/BelgiumLaysNaturelOvenBaked.png" alt="Naturel Oven Baked">
+<img src="images/BelgiumLaysBarbequeOvenBaked.webp" alt="Barbeque">
+<img src="images/BelgiumLaysCheese&OnionOvenBaked.png" alt="Cheese & Onion">
+<img src="images/BelgiumLaysMediterraneanHerbsOvenBaked.webp" alt="Mediterranean Herbs">
+
+<img src="images/BelgiumLaysRoastedPaprikaOvenBaked.png" alt="Roasted Paprika">
+<img src="images/BelgiumLaysEmmentalCheeseOvenBakedCrispyThins.png" alt="Emmental Cheese">
+<img src="images/BelgiumLaysOliveOil&HerbsOvenBakedCrispyThins.jpg" alt="Olive Oil & Herbs">
+
+<img src="images/BelgiumLaysMexicanPeppers&CreamSensations.webp" alt="Mexican Peppers & Cream">
+<img src="images/BelgiumLaysRedSweetPaprikaSensations.png" alt="Red Sweet Paprika">
+<img src="images/BelgiumLaysThaiSweetChilliSensations.webp" alt="Thai Sweet Chilli">
+
+<img src="images/BelgiumLaysCheese&PaprikaMamaMias.png" alt="Cheese & Paprika">
+
+<img src="images/BelgiumLaysNachoCheeseBugles.png" alt="Nacho Cheese">
+<img src="images/BelgiumLaysRoastedPaprikaBugles.png" alt="Roasted Paprika">
+<img src="images/BelgiumLaysSweetChilliBugles.webp" alt="Sweet Chilli">
+
+<img src="images/BelgiumLaysCheeseMixUps.jpg" alt="Cheese">
+<img src="images/BelgiumLaysNaturelMixUps.jpg" alt="Naturel MixUps">
+<img src="images/BelgiumLaysPaprikaMixUps.jpg" alt="Paprika MixUps">
+
+<img src="images/BelgiumLaysPaprikaWokkels.webp" alt="Paprika Wokkels">
+<img src="images/BelgiumLaysSmokedGrills.png" alt="Smoked">
+
+</div>
+
+</div>
+
+<!-- CART PAGE -->
+<div id="cart" class="page">
+    <h2 style="text-align:center;margin-top:20px;">🛒 Your Cart</h2>
+    <div class="cart-container" id="cartItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearCart()" style="background:#ff6b6b;">Clear Cart</button>
+    </div>
+</div>
+
+<!-- FAVORITES PAGE -->
+<div id="favorites" class="page">
+    <h2 style="text-align:center;margin-top:20px;">❤️ Your Favorites</h2>
+    <div class="cart-container" id="favItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearFavorites()" style="background:#ff6b6b;">Clear Favorites</button>
+    </div>
+</div>
+
+<script>
+
+/* DATABASE */
+
+const db={
+
+Belgium:{
+"LAY'S":["Naturel","Paprika","Heinz Tomato Ketchup","Pickles","Barbecue Ham","Classic Burger","Bolognese","Roasted Chicken"],
+"LAY'S ICONIC LOCAL FLAVORS":["Fries Andalouse","Fries Mayo"],
+"LAY'S MAX":["Naturel","Smoky Paprika","Salt & Black Pepper","Pickles","Cheddar & Onion","Flamin Hot","Red Sweet Chilli","Roasted Onion & Sour Cream"],
+"LAY'S MAX STRONG":["Hot Chicken Wings","Chilli & Lime"],
+"LAY'S STRONG":["Jalapeno & Cheese"],
+"LAY'S MAX DOUBLE CRUNCH":["Spareribs","Red Sweet Chilli"],
+"LAY'S SUPER CHIPS DEEP":["American BBQ","Sweet Chilli"],
+"LAY'S OVEN BAKED":["Naturel","Barbeque","Cheese & Onion","Mediterranian Herbs","Roasted Paprika"],
+"LAY'S OVEN BAKED CRISPY THINS":["Emmental Cheese","Olive Oil & Herbs"],
+"LAY'S SENSATIONS":["Mexican Peppers & Cream","Red Sweet Paprika","Thai Sweet Chilli"],
+"LAY'S MAMA MIAS":["Cheese & Paprika"],
+"LAY'S BUGLES":["Nacho Cheese","Roasted Paprika","Sweet Chilli"],
+"LAY'S MIX UPs":["Cheese","Naturel","Paprika"],
+"LAY'S WOKKELS":["Paprika"],
+"LAY'S GRILLS":["Smoked"]
+},
+
+Brazil:{
+"LAYS":["Classic","Sour Cream","Salt & Vinegar"],
+"LAYS RUSTICAS":["Cream Cheese and Sea Salt"]
+},
+
+Canada:{
+"LAYS":["Roast Chicken","Bar-B-Q","Classic","Salt & Vinegar","Ketchup","All Dressed","Sour Cream & Onion","Dill Pickle"]
+},
+
+China:{
+"LAYS CLASSIC":["American Classic","Italian Red Meat","Mexican Chicken Tomato","Texas BBQ","Cucumber","Lime","Seaweed"]
+},
+
+Egypt:{
+"LAYS CLASSICS":["Salt and Vinegar","Cheese","Seasoned Cheese","Tomato","Charcoal-grilled Kebab"]
+},
+
+France:{
+"LAYS CLASSIC":["Nature","BBQ","Roast Chicken","Paprika","Mustard Pickles","Cheese & Onion"]
+},
+
+Germany:{
+"LAYS CLASSIC":["Herbal Butter","Salt & Vinegar","Sour Cream & Black Pepper","Salted","Paprika"]
+},
+
+GreeceCyprus:{
+"LAYS MEDITERRANIAN":["Feta cheese flavor","Tzatziki","Olive and Tomato","Oregano"]
+},
+
+India:{
+"LAYS CLASSIC":["Classic Salted","American Style Cream & Onion","Chile Limón","India's Magic Masala"]
+},
+
+Indonesia:{
+"LAYS":["Salmon Teriyaki","Classic Salty","Nori Seaweed","Pizza"]
+},
+
+Mauritius:{
+"LAYS":["Barbeque","Salt and Vinegar","Roasted Chicken","Paprika"]
+},
+
+Mexico:{
+"LAYS SABRITAS":["Original","Adobadas","Flamin' Hot","Lime"]
+},
+
+Netherlands:{
+"LAYS":["Natural","Paprika","Bolognese","BBQ Ham"]
+}
+
+}
+
+/* IMAGE MAP */
+
+const imageMap = {
+  // Belgium flavors (used for the country cards)
+  "Naturel": "BelgiumLaysNaturel.avif",
+  "Paprika": "BelgiumLaysPaprika.jpg",
+  "Heinz Tomato Ketchup": "BelgiumLaysHeinzTomatoKetchup.png",
+  "Pickles": "BelgiumLaysPickles.png",
+  "Barbecue Ham": "BelgiumLaysBarbequeHam.webp",
+  "Classic Burger": "BelgiumLaysClassicBurger.png",
+  "Bolognese": "BelgiumLaysBolognaise.png",
+  "Roasted Chicken": "BelgiumLaysRoastedChicken.jpg",
+
+  // Iconic local flavors
+  "Fries Andalouse": "BelgiumLaysFriesAndalouseIconicLocalFlavours.jpg",
+  "Fries Mayo": "BelgiumLaysFriesMayoIconicLocalFlavours.jpg",
+
+  // Max
+  "Smoky Paprika": "BelgiumLaysSmokyPaprikaMax.jpg",
+  "Salt & Black Pepper": "BelgiumLaysSalt&BlackPepperMax.png",
+  "Cheddar & Onion": "BelgiumLaysCheddar&OnionMax.png",
+  "Flamin Hot": "BelgiumLaysFlaminHotMax.png",
+  "Red Sweet Chilli": "BelgiumLaysRedSweetChilliMax.jpg",
+  "Roasted Onion & Sour Cream": "BelgiumRoastedOnion&SourCreamMax.png",
+
+  // Max Strong
+  "Hot Chicken Wings": "BelgiumLaysHotChickenWingsMaxStrong.png",
+  "Chilli & Lime": "BelgiumLaysChilli&LimeMaxStrong.png",
+
+  // Strong
+  "Jalapeno & Cheese": "BelgiumLaysJalapeno&CheeseStrong.webp",
+
+  // Max Double Crunch
+  "Spareribs": "BelgiumLaysSpareRibsMaxDoubleCrunch.webp",
+
+  // Super Chips Deep
+  "American BBQ": "BelgiumLaysAmericanBBQSuperChipsDeep.webp",
+  "Sweet Chilli": "BelgiumLaysSweetChilliSuperChipsDeep.webp",
+
+  // Oven Baked
+  "Barbeque": "BelgiumLaysBarbequeOvenBaked.webp",
+  "Cheese & Onion": "BelgiumLaysCheese&OnionOvenBaked.png",
+  "Mediterranian Herbs": "BelgiumLaysMediterraneanHerbsOvenBaked.webp",
+  "Roasted Paprika": "BelgiumLaysRoastedPaprikaOvenBaked.png",
+
+  // Oven Baked Crispy Thins
+  "Emmental Cheese": "BelgiumLaysEmmentalCheeseOvenBakedCrispyThins.png",
+  "Olive Oil & Herbs": "BelgiumLaysOliveOil&HerbsOvenBakedCrispyThins.jpg",
+
+  // Sensations
+  "Mexican Peppers & Cream": "BelgiumLaysMexicanPeppers&CreamSensations.webp",
+  "Red Sweet Paprika": "BelgiumLaysRedSweetPaprikaSensations.png",
+  "Thai Sweet Chilli": "BelgiumLaysThaiSweetChilliSensations.webp",
+
+  // Mama Mias
+  "Cheese & Paprika": "BelgiumLaysCheese&PaprikaMamaMias.png",
+
+  // Bugles
+  "Nacho Cheese": "BelgiumLaysNachoCheeseBugles.png",
+
+  // Mix Ups
+  "Cheese": "BelgiumLaysCheeseMixUps.jpg",
+
+  // Wokkels
+  "Paprika": "BelgiumLaysPaprikaWokkels.webp",
+
+  // Grills
+  "Smoked": "BelgiumLaysSmokedGrills.png",
+};
+
+/* CART AND FAVORITES */
+
+let cart=[];
+let favorites=[];
+
+/* GET IMAGE */
+
+function getImage(country, flavor) {
+if (country === 'Belgium' && imageMap[flavor]) {
+return `images/${imageMap[flavor]}`;
+}
+return "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Lay%27s_logo_2019.svg/1200px-Lay%27s_logo_2019.svg.png";
+}
+
+/* LOAD COUNTRY */
+
+function loadCountry(country){
+
+let html="";
+
+for(let cat in db[country]){
+
+html+=`<div class="category-title">${cat}</div>`;
+
+html+=`<div class="flavor-grid">`;
+
+db[country][cat].forEach(flavor=>{
+
+let isFaved = favorites.includes(flavor) ? 'active' : '';
+
+html+=`
+
+<div class="card">
+
+<img src="${getImage(country, flavor)}" alt="${flavor}">
+
+<h3>${flavor}</h3>
+
+<div class="desc">Country: ${country}</div>
+<div class="desc">Spice Level: ${randomSpice()}</div>
+
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+    <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${flavor}')">❤️</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${flavor}')">🛒</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+</div>
+
+</div>
+
+`;
+
+});
+
+html+="</div>";
+
+}
+
+document.getElementById("flavorArea").innerHTML=html;
+
+}
+
+/* RANDOM SPICE LEVEL */
+
+function randomSpice(){
+
+const levels=["Low","Medium","Hot","Extreme"];
+
+return levels[Math.floor(Math.random()*levels.length)];
+
+}
+
+/* SEARCH */
+
+function searchFlavor(){
+
+let q=document.getElementById("searchInput").value.toLowerCase();
+
+let result="";
+
+for(let country in db){
+
+for(let cat in db[country]){
+
+db[country][cat].forEach(f=>{
+
+if(f.toLowerCase().includes(q)){
+
+let isFaved = favorites.includes(f) ? 'active' : '';
+
+result+=`
+
+<div class="card">
+
+<img src="${getImage(country, f)}" alt="${f}">
+
+<h3>${f}</h3>
+
+<div class="desc">Country: ${country}</div>
+<div class="desc">Spice Level: ${randomSpice()}</div>
+
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+    <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${f}')">❤️</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${f}')">🛒</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+</div>
+
+</div>
+
+`;
+
+}
+
+});
+
+}
+
+}
+
+document.getElementById("flavorArea").innerHTML=`<div class="flavor-grid">${result}</div>`;
+
+}
+
+/* CHART */
+
+new Chart(document.getElementById("chart"),{
+
+type:"bar",
+
+data:{
+
+labels:["Magic Masala","Ketchup","Paprika","Flamin Hot","Seaweed","BBQ"],
+
+datasets:[{
+
+label:"Popularity",
+
+data:[95,90,88,85,80,82]
+
+}]
+
+}
+
+});
+
+/* FUNCTIONS */
+
+function goHome(){
+
+    window.location.href = "main.html";
+
+}
+
+function showPage(page){
+
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+    document.getElementById(page).classList.add("active");
+
+    if(page==="cart") renderCart();
+
+    if(page==="favorites") renderFavorites();
+
+}
+
+function addItemToCart(item){
+
+    cart.push(item);
+
+    updateCartCount();
+
+    alert(`${item} added to cart!`);
+
+}
+
+function renderCart(){
+
+    let html="";
+
+    if(cart.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>Your cart is empty</p>";
+
+    }else{
+
+        cart.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("cartItems").innerHTML=html;
+
+}
+
+function clearCart(){
+
+    cart=[];
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+    renderCart();
+
+}
+
+function updateCartCount(){
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+}
+
+function toggleFavorite(item){
+
+    if(favorites.includes(item)){
+
+        favorites = favorites.filter(f => f !== item);
+
+    }else{
+
+        favorites.push(item);
+
+    }
+
+    updateFavCount();
+
+    loadCountry('Belgium'); // default to Belgium or something
+
+}
+
+function updateFavCount(){
+
+    document.getElementById("favCount").innerText = favorites.length;
+
+}
+
+function renderFavorites(){
+
+    let html="";
+
+    if(favorites.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>No favorites added yet</p>";
+
+    }else{
+
+        favorites.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("favItems").innerHTML=html;
+
+}
+
+function openFavorites(){
+
+    showPage("favorites");
+
+}
+
+function clearFavorites(){
+
+    favorites=[];
+
+    updateFavCount();
+
+    renderFavorites();
+
+}
+
+function toggleMode(){
+
+    document.body.classList.toggle("light");
+
+    document.body.classList.toggle("dark");
+
+}
+
+function buyItem(){
+
+    window.open('https://www.lays.com/', '_blank');
+
+}
+
+/* INIT */
+
+loadCountry("Belgium");
+
+updateCartCount();
+
+updateFavCount();
+
+</script>
+
+</body>
+</html>
+

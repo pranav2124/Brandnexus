@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ducati Marketplace - BRANDNEXUS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+
+<!-- Price Sync Library -->
+<script src="priceSync.js"></script>
+
+<style>
+
+/* GLOBAL */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui;
+}
+
+body.dark{
+background:linear-gradient(135deg,#020617,#111827);
+color:rgb(255, 255, 255);
+min-height:100vh;
+}
+
+body.light{
+background:#f1f5f9;
+color:black;
+}
+
+/* HEADER */
+
+.header{
+background: linear-gradient(135deg, #980e0e 0%, #980e0e 40%, #ffffff 40%, #ffffff 50%, #ffffff 50%, #ffffff 100%), linear-gradient(45deg, #cd4848 0%, #cd4848 40%, transparent 40%, transparent 50%, #ffffff 50%, #ffffff 100%);
+background-blend-mode: overlay;
+color:black;
+padding: 35px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:10;
+position:relative;
+}
+
+.brand{
+font-size:32px;
+font-weight:900;
+letter-spacing:3px;
+}
+
+/* HOME BUTTON */
+
+.home-btn, .nav-btn{
+background:#000803;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+margin-right:10px;
+}
+
+.home-btn:hover, .nav-btn:hover{
+background:#000502;
+transform:scale(1.05);
+}
+
+/* SEARCH */
+
+.search{
+margin-top:10px;
+}
+
+.search input{
+padding:10px 16px;
+width:280px;
+border-radius:25px;
+border:none;
+}
+
+/* HEADER LAYOUT */
+
+.header-left{
+display:flex;
+gap:10px;
+align-items:center;
+position:absolute;
+left:20px;
+}
+
+.header-right{
+display:flex;
+gap: 15px;
+align-items:center;
+position:absolute;
+right:20px;
+}
+
+.brand{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+}
+
+/* GRID */
+
+.car-container{
+width:92%;
+max-width:1300px;
+margin:50px auto;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:45px;
+}
+
+/* GLASSMORPHISM CARD */
+
+.car-card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+border-radius:18px;
+padding:16px;
+transition:.35s;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+position:relative;
+}
+
+.car-card:hover{
+transform:translateY(-6px);
+}
+
+.car-card img{
+width:100%;
+height:180px;      /* makes image bigger */
+object-fit:cover;  /* keeps image nicely cropped */
+border-radius:12px;
+transition:.5s;
+margin-bottom:8px;
+}
+
+.car-card:hover img{
+transform:scale(1.08);
+}
+
+/* TEXT */
+
+.price{
+color:#22c55e;
+font-weight:600;
+margin-top:6px;
+}
+
+.rating{
+color:#facc15;
+font-size:.9rem;
+}
+
+/* FAVORITE BUTTON */
+
+.fav-btn{
+background:none;
+border:none;
+font-size:20px;
+cursor:pointer;
+margin-top:10px;
+padding:5px;
+transition:.3s;
+}
+
+.fav-btn:hover{
+transform:scale(1.2);
+}
+
+.fav-btn.active{
+color:#ff6b6b;
+}
+
+/* PAGE */
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* CART */
+
+.cart-container{
+width:80%;
+margin:20px auto;
+}
+
+/* BUY BUTTON */
+
+.buy-btn{
+display:inline-block;
+margin-top:10px;
+padding:8px 16px;
+border-radius:999px;
+background:#16a34a;
+color:white;
+text-decoration:none;
+font-size:.9rem;
+}
+
+/* DROPDOWN DETAILS */
+
+.car-details{
+
+max-height:0;
+overflow:hidden;
+background:white;
+color:black;
+
+margin-top:12px;
+
+border-radius:10px;
+
+transition:max-height .45s ease,padding .45s ease;
+
+padding:0 14px;
+
+}
+
+.car-card:hover .car-details{
+
+max-height:220px;
+
+padding:12px 14px;
+
+}
+
+/* CHART */
+
+.chart-box{
+
+width:80%;
+
+margin:50px auto;
+
+}
+
+/* CHATBOT */
+
+.chatbot{
+
+position:fixed;
+
+right:20px;
+
+bottom:20px;
+
+background:#1f2937;
+
+padding:14px;
+
+border-radius:10px;
+
+width:260px;
+
+}
+
+.chatbot input{
+
+width:100%;
+
+padding:8px;
+
+border:none;
+
+border-radius:6px;
+
+margin-bottom:6px;
+
+}
+
+/* FAVOURITES */
+
+.fav-link{
+
+position:fixed;
+
+left:20px;
+
+bottom:20px;
+
+background:#2563eb;
+
+padding:12px 18px;
+
+border-radius:30px;
+
+}
+
+</style>
+</head>
+
+<body class="dark">
+
+<header class="header">
+    <div class="header-left">
+        <button class="home-btn" onclick="goHome()"> HOME</button>
+    </div>
+    <div class="brand">BRANDNEXUS - DUCATI</div>
+    <div class="header-right">
+        <button class="nav-btn" onclick="showPage('cart')">🛒 Cart (<span id="headerCartCount">0</span>)</button>
+        <button class="nav-btn" onclick="openFavorites()">❤️ Fav (<span id="favCount">0</span>)</button>
+        <button class="nav-btn" onclick="toggleMode()">🌗 Theme</button>
+    </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search" style="text-align:center;margin:20px 0;">
+    <input id="searchInput" placeholder="Search Ducati models..." onkeyup="searchCars()">
+</div>
+
+<!-- EXPLORER PAGE -->
+<div id="explorer" class="page active">
+
+<div class="car-container" id="carContainer"></div>
+
+<div class="chart-box">
+
+<h3>Horsepower Comparison</h3>
+
+<canvas id="compareChart"></canvas>
+
+</div>
+
+<a class="fav-link" onclick="showFavs()">⭐ Favourites</a>
+
+<!-- CHATBOT -->
+
+<div class="chatbot">
+
+<b>Ducati AI Assistant</b>
+
+<input id="chatInput" placeholder="Ask about Ducati cars">
+
+<button onclick="chatbot()">Ask</button>
+
+<p id="chatOutput"></p>
+
+</div>
+
+</div>
+
+<!-- CART PAGE -->
+<div id="cart" class="page">
+    <h2 style="text-align:center;margin-top:20px;">🛒 Your Cart</h2>
+    <div class="cart-container" id="cartItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearCart()" style="background:#ff6b6b;">Clear Cart</button>
+    </div>
+</div>
+
+<!-- FAVORITES PAGE -->
+<div id="favorites" class="page">
+    <h2 style="text-align:center;margin-top:20px;">❤️ Your Favorites</h2>
+    <div class="cart-container" id="favItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearFavorites()" style="background:#ff6b6b;">Clear Favorites</button>
+    </div>
+</div>
+
+<script>
+
+/* BMW DATABASE */
+
+const cars=[
+
+{name:"Ducati 24 Horas",price:14000000,rating:4.9,hp:503,img:"IMAGES/Ducati24Horas.jpeg"},
+{name:"Ducati 50 Scrambler",price:5500000,rating:4.6,hp:255,img:"images/Ducati50Scrambler.jpg"},
+{name:"Ducati 60",price:7200000,rating:4.7,hp:335,img:"IMAGES/Ducati60.webp"},
+{name:"Ducati 60 Sport",price:9500000,rating:4.7,hp:375,img:"images/Ducati60Sport.jpg"},
+{name:"Ducati 65 Sport",price:14000000,rating:4.9,hp:503,img:"images/Ducati65Sport.jpg"},
+{name:"Ducati 98",price:14000000,rating:4.9,hp:503,img:"images/Ducati98.jpg"},
+{name:"Ducati 100 Scrambler",price:14000000,rating:4.9,hp:503,img:"images/Ducati100Scrambler.jpg"},
+{name:"Ducati 125 Scrambler",price:14000000,rating:4.9,hp:503,img:"images/Ducati125Scrambler.jpg"},
+{name:"Ducati 125TS",price:14000000,rating:4.9,hp:503,img:"IMAGES/Ducati125TS.jpeg"},
+{name:"Ducati 239 Mark3",price:14000000,rating:4.9,hp:503,img:"images/Ducati239Mark3.jpg"},
+{name:"Ducati 250GT",price:14000000,rating:4.9,hp:503,img:"images/Ducati250GT.jpg"},
+{name:"Ducati 250 Mark3",price:14000000,rating:4.9,hp:503,img:"images/Ducati250Mark3.jpg"},
+{name:"Ducati 250 Scrambler",price:14000000,rating:4.9,hp:503,img:"images/Ducati250Scrambler.jpg"},
+{name:"Ducati 350 Mark3",price:14000000,rating:4.9,hp:503,img:"images/Ducati350Mark3.jpg"},
+{name:"Ducati 350 Scrambler",price:5500000,rating:4.6,hp:255,img:"images/Ducati350Scrambler.jpg"},
+{name:"Ducati 450 Mark3",price:7200000,rating:4.7,hp:335,img:"images/Ducati450Mark3.jpg"},
+{name:"Ducati 450RT",price:9500000,rating:4.7,hp:375,img:"IMAGES/Ducati450RT.webp"},
+{name:"Ducati 450 Scrambler",price:14000000,rating:4.9,hp:503,img:"images/Ducati450Scrambler.jpg"},
+{name:"Ducati 748",price:14000000,rating:4.9,hp:503,img:"images/Ducati748.jpg"},
+{name:"Ducati 749",price:14000000,rating:4.9,hp:503,img:"images/Ducati749.jpg"},
+{name:"Ducati 750GT",price:14000000,rating:4.9,hp:503,img:"images/Ducati750GT.jpg"},
+{name:"Ducati 750 Imola Desmo",price:14000000,rating:4.9,hp:503,img:"images/Ducati750ImolaDesmo.jpg"},
+{name:"Ducati 800SS",price:14000000,rating:4.9,hp:503,img:"images/Ducati800SS.jpg"},
+{name:"Ducati 848",price:14000000,rating:4.9,hp:503,img:"images/Ducati848.jpg"},
+
+{name:"Ducati 851",price:14000000,rating:4.9,hp:503,img:"IMAGES/Ducati851.webp"},
+{name:"Ducati 860GT",price:14000000,rating:4.9,hp:503,img:"images/Ducati860GT.jpg"},
+{name:"Ducati 888",price:14000000,rating:4.9,hp:503,img:"images/Ducati888.jpg"},
+{name:"Ducati 916",price:14000000,rating:4.9,hp:503,img:"images/Ducati916.jpg"},
+{name:"Ducati 996",price:14000000,rating:4.9,hp:503,img:"images/Ducati996.jpg"},
+{name:"Ducati 996R",price:14000000,rating:4.9,hp:503,img:"images/Ducati996R.jpg"},
+{name:"Ducati 998",price:14000000,rating:4.9,hp:503,img:"images/Ducati998.jpg"},
+{name:"Ducati 999",price:14000000,rating:4.9,hp:503,img:"IMAGES/Ducati999.avif"},
+{name:"Ducati 1098",price:14000000,rating:4.9,hp:503,img:"images/Ducati1098.jpg"},
+{name:"Ducati 1198",price:14000000,rating:4.9,hp:503,img:"images/Ducati1198.jpg"},
+{name:"Ducati Apollo",price:14000000,rating:4.9,hp:503,img:"images/DucatiApollo.jpg"},
+{name:"Ducati Aurea",price:14000000,rating:4.9,hp:503,img:"images/DucatiAurea.jpg"},
+{name:"Ducati Bronco",price:14000000,rating:4.9,hp:503,img:"images/DucatiBronco.jpg"},
+{name:"Ducati Cucciolo",price:14000000,rating:4.9,hp:503,img:"images/DucatiCucciolo.jpg"},
+{name:"Ducati Deluxe",price:14000000,rating:4.9,hp:503,img:"images/DucatiDeluxe.jpg"},
+{name:"Ducati DesertX",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiDesertX.png"},
+{name:"Ducati Desmocedici",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiDesmosedici.webp"},
+{name:"Ducati Diana",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiDiana.webp"},
+{name:"Ducati Diavel",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiDiavel.avif"},
+{name:"Ducati Monster 1200",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiMonster1200.avif"},
+{name:"Ducati Multistrada V2",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiMultistradaV2.avif"},
+{name:"Ducati Multistrada V4",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiMultistradaV4.avif"},
+{name:"Ducati Panigale 899",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiPanigale899.webp"},
+{name:"Ducati Panigale 959",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiPanigale959.webp"},
+{name:"Ducati Panigale 1199",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiPanigale1199.webp"},
+{name:"Ducati Panigale 1299",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiPanigale1299.webp"},
+{name:"Ducati Panigale V2",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiPanigaleV2.webp"},
+{name:"Ducati Panigale V4",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiPanigaleV4.png"},
+{name:"Ducati Superleggra 1299",price:14000000,rating:4.9,hp:503,img:"IMAGES/DucatiSuperleggra1299.webp"},
+
+];
+
+/* CART AND FAVORITES */
+
+let cart = [];
+let favorites = [];
+
+/* DISPLAY */
+
+function displayCars(list){
+
+const container=document.getElementById("carContainer");
+
+container.innerHTML="";
+
+list.forEach(car=>{
+
+let isFaved = favorites.includes(car.name) ? 'active' : '';
+
+// Use priceSync to get real-time price
+const currentPrice = getPrice('ducati', car.name, car.price);
+
+container.innerHTML+=`
+
+<div class="car-card">
+
+<img src="${car.img}">
+
+<h3>${car.name}</h3>
+
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+    <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${car.name}')">❤️</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${car.name}')">🛒</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+</div>
+
+<label>
+<input type="checkbox" value="${car.name}">
+Compare
+</label>
+
+<div class="car-details">
+
+<p><b>Price:</b> <span class="price-display" data-product="${car.name}" data-category="ducati" data-default="${car.price}">₹${currentPrice.toLocaleString('en-IN')}</span></p>
+
+<p><b>Rating:</b> ⭐ ${car.rating}</p>
+
+<p><b>Horsepower:</b> ${car.hp} HP</p>
+
+<p>Transmission: Automatic</p>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+displayCars(cars);
+
+// Initialize price sync for Ducati
+initPriceSync('ducati', cars);
+
+/* SEARCH */
+
+function searchCars(){
+
+const value=document.getElementById("searchInput").value.toLowerCase();
+
+displayCars(cars.filter(c=>c.name.toLowerCase().includes(value)));
+
+}
+
+/* FAVOURITES */
+
+function saveFav(name){
+
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+
+if(!favs.includes(name))favs.push(name);
+
+localStorage.setItem("favs",JSON.stringify(favs));
+
+alert("Saved");
+
+}
+
+function showFavs(){
+
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+
+displayCars(cars.filter(c=>favs.includes(c.name)));
+
+}
+
+/* CHART */
+
+function compareCars(){
+
+let checks=document.querySelectorAll("input[type=checkbox]:checked");
+
+let selected=[...checks].map(c=>cars.find(x=>x.name==c.value));
+
+let names=selected.map(c=>c.name);
+
+let hp=selected.map(c=>c.hp);
+
+new Chart(document.getElementById("compareChart"),{
+
+type:"bar",
+
+data:{
+
+labels:names,
+
+datasets:[{
+
+label:"Horsepower",
+
+data:hp
+
+}]
+
+}
+
+});
+
+}
+
+/* AI CHATBOT (REAL API READY) */
+
+async function chatbot(){
+
+let q=document.getElementById("chatInput").value;
+
+document.getElementById("chatOutput").innerText="Thinking...";
+
+let res=await fetch("https://api.openai.com/v1/chat/completions",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer YOUR_API_KEY"
+},
+
+body:JSON.stringify({
+
+model:"gpt-4o-mini",
+
+messages:[{role:"user",content:q}]
+
+})
+
+});
+
+let data=await res.json();
+
+document.getElementById("chatOutput").innerText=
+data.choices[0].message.content;
+
+}
+
+/* FUNCTIONS */
+
+function goHome(){
+
+    window.location.href = "main.html";
+
+}
+
+function showPage(page){
+
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+    document.getElementById(page).classList.add("active");
+
+    if(page==="cart") renderCart();
+
+    if(page==="favorites") renderFavorites();
+
+}
+
+function addItemToCart(item){
+
+    cart.push(item);
+
+    updateCartCount();
+
+    alert(`${item} added to cart!`);
+
+}
+
+function renderCart(){
+
+    let html="";
+
+    if(cart.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>Your cart is empty</p>";
+
+    }else{
+
+        cart.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("cartItems").innerHTML=html;
+
+}
+
+function clearCart(){
+
+    cart=[];
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+    renderCart();
+
+}
+
+function updateCartCount(){
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+}
+
+function toggleFavorite(item){
+
+    if(favorites.includes(item)){
+
+        favorites = favorites.filter(f => f !== item);
+
+    }else{
+
+        favorites.push(item);
+
+    }
+
+    updateFavCount();
+
+    displayCars(cars);
+
+}
+
+function updateFavCount(){
+
+    document.getElementById("favCount").innerText = favorites.length;
+
+}
+
+function renderFavorites(){
+
+    let html="";
+
+    if(favorites.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>No favorites added yet</p>";
+
+    }else{
+
+        favorites.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("favItems").innerHTML=html;
+
+}
+
+function openFavorites(){
+
+    showPage("favorites");
+
+}
+
+function clearFavorites(){
+
+    favorites=[];
+
+    updateFavCount();
+
+    renderFavorites();
+
+}
+
+function toggleMode(){
+
+    document.body.classList.toggle("light");
+
+    document.body.classList.toggle("dark");
+
+}
+
+function buyItem(){
+
+    window.open('https://www.ducati.com/', '_blank');
+
+}
+
+/* INIT */
+
+displayCars(cars);
+
+updateCartCount();
+
+updateFavCount();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BRANDNEXUS - Sign Up</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      background:linear-gradient(135deg,#050816,#111827);
+      color:#111827;
+    }
+
+    .top-bar{
+      width:100%;
+      background-color:#ffffff;
+      padding:12px 32px;
+      display:flex;
+      align-items:center;
+      box-shadow:0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .logo-area{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .logo-mark{
+      width:32px;
+      height:32px;
+      border-radius:8px;
+      background:linear-gradient(135deg,#2563eb,#22c55e);
+    }
+
+    .logo-text{
+      font-weight:700;
+      font-size:1.25rem;
+      color:#111827;
+      letter-spacing:0.06em;
+    }
+
+    .page-content{
+      flex:1;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:24px;
+    }
+
+    .signup-card{
+      width:100%;
+      max-width:400px;
+      background-color:rgba(255,255,255,0.98);
+      border-radius:16px;
+      padding:32px 28px 28px;
+      box-shadow:0 18px 40px rgba(0,0,0,0.35);
+    }
+
+    .signup-title{
+      font-size:1.5rem;
+      font-weight:700;
+      margin-bottom:4px;
+      text-align:center;
+    }
+
+    .signup-subtitle{
+      font-size:0.9rem;
+      color:#6b7280;
+      margin-bottom:24px;
+      text-align:center;
+    }
+
+    .form-group{
+      margin-bottom:16px;
+    }
+
+    .form-group label{
+      display:block;
+      font-size:0.9rem;
+      margin-bottom:6px;
+      color:#374151;
+    }
+
+    .input-container{
+      position:relative;
+    }
+
+    .input-container input{
+      width:100%;
+      padding:10px 40px 10px 12px;
+      border-radius:8px;
+      border:1px solid #d1d5db;
+      font-size:0.95rem;
+      transition:border-color 0.15s,box-shadow 0.15s;
+    }
+
+    .input-container input:focus{
+      outline:none;
+      border-color:#2563eb;
+      box-shadow:0 0 0 2px rgba(37,99,235,0.2);
+    }
+
+    .toggle-password{
+      position:absolute;
+      right:12px;
+      top:50%;
+      transform:translateY(-50%);
+      cursor:pointer;
+      font-size:1rem;
+      color:#6b7280;
+      user-select:none;
+    }
+
+    .toggle-password:hover{
+      color:#111827;
+    }
+
+    .create-btn{
+      width:100%;
+      margin-top:8px;
+      padding:10px 14px;
+      border-radius:9999px;
+      border:none;
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+      color:#ffffff;
+      font-weight:600;
+      font-size:0.98rem;
+      cursor:pointer;
+      transition:transform 0.1s ease,box-shadow 0.1s ease,opacity 0.1s ease;
+      box-shadow:0 8px 20px rgba(34,197,94,0.45);
+    }
+
+    .create-btn:hover{
+      transform:translateY(-1px);
+      box-shadow:0 12px 26px rgba(34,197,94,0.55);
+      opacity:0.96;
+    }
+
+    .error-text{
+      margin-top:6px;
+      font-size:0.8rem;
+      color:#b91c1c;
+      min-height:1em;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header class="top-bar">
+  <div class="logo-area">
+    <div class="logo-mark"></div>
+    <div class="logo-text">BRANDNEXUS</div>
+  </div>
+</header>
+
+<main class="page-content">
+
+<section class="signup-card">
+
+<h1 class="signup-title">Create your account</h1>
+<p class="signup-subtitle">Interactive product browsing portal</p>
+
+<form id="signupForm" novalidate>
+
+<!-- Username -->
+
+<div class="form-group">
+<label for="username">Username</label>
+<div class="input-container">
+<input type="text" id="username" placeholder="Choose a username" required>
+</div>
+</div>
+
+<!-- Email -->
+
+<div class="form-group">
+<label for="email">Email</label>
+<div class="input-container">
+<input type="email" id="email" placeholder="Enter your email" required>
+</div>
+</div>
+
+<!-- Password -->
+
+<div class="form-group">
+<label for="password">Password</label>
+<div class="input-container">
+<input type="password" id="password" placeholder="Create a password" required>
+<span class="toggle-password" onclick="togglePassword('password',this)">👁</span>
+</div>
+<div class="error-text" id="passwordError"></div>
+</div>
+
+<!-- Confirm Password -->
+
+<div class="form-group">
+<label for="confirmPassword">Re-enter Password</label>
+<div class="input-container">
+<input type="password" id="confirmPassword" placeholder="Re-enter your password" required>
+<span class="toggle-password" onclick="togglePassword('confirmPassword',this)">👁</span>
+</div>
+<div class="error-text" id="confirmError"></div>
+</div>
+
+<button type="submit" class="create-btn">Create</button>
+
+</form>
+
+</section>
+
+</main>
+
+<script>
+
+const signupForm=document.getElementById("signupForm");
+const passwordInput=document.getElementById("password");
+const confirmInput=document.getElementById("confirmPassword");
+const passwordError=document.getElementById("passwordError");
+const confirmError=document.getElementById("confirmError");
+
+function togglePassword(fieldId,icon){
+
+const input=document.getElementById(fieldId);
+
+if(input.type==="password"){
+input.type="text";
+icon.textContent="🙈";
+}
+else{
+input.type="password";
+icon.textContent="👁";
+}
+
+}
+
+function validatePassword(password){
+
+const hasUpper=/[A-Z]/.test(password);
+const hasLower=/[a-z]/.test(password);
+const hasNumber=/[0-9]/.test(password);
+const hasSpecial=/[^A-Za-z0-9]/.test(password);
+const minLength=password.length>=8;
+
+return hasUpper && hasLower && hasNumber && hasSpecial && minLength;
+
+}
+
+signupForm.addEventListener("submit",function(e){
+
+e.preventDefault();
+
+const password=passwordInput.value.trim();
+const confirmPassword=confirmInput.value.trim();
+
+let valid=true;
+
+passwordError.textContent="";
+confirmError.textContent="";
+
+if(!validatePassword(password)){
+
+passwordError.textContent="Password must be at least 8 characters and include uppercase, lowercase, number, and special character.";
+valid=false;
+
+}
+
+if(password!==confirmPassword){
+
+confirmError.textContent="Passwords do not match.";
+valid=false;
+
+}
+
+if(valid){
+
+alert("Account created successfully! Please sign in.");
+window.location.href="signin.html";
+
+}
+
+});
+
+</script>
+
+</body>
+</html>

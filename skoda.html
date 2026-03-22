@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Skoda Marketplace - BRANDNEXUS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+
+<!-- Price Sync Library -->
+<script src="priceSync.js"></script>
+
+<style>
+
+/* GLOBAL */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui;
+}
+
+body.dark{
+background:linear-gradient(135deg,#020617,#111827);
+color:rgb(255, 255, 255);
+min-height:100vh;
+}
+
+body.light{
+background:#f1f5f9;
+color:black;
+}
+
+/* HEADER */
+
+.header{
+background: linear-gradient(135deg, #90EE90 0%, #90EE90 40%, #ffffff 40%, #ffffff 50%, #ffffff 50%, #ffffff 100%), linear-gradient(45deg, #023a02 0%, #023a02 40%, transparent 40%, transparent 50%, #ffffff 50%, #ffffff 100%);
+background-blend-mode: overlay;
+color:black;
+padding: 35px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:10;
+position:relative;
+}
+
+.brand{
+font-size:32px;
+font-weight:900;
+letter-spacing:3px;
+}
+
+/* HOME BUTTON */
+
+.home-btn, .nav-btn{
+background:#000803;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+margin-right:10px;
+}
+
+.home-btn:hover, .nav-btn:hover{
+background:#000502;
+transform:scale(1.05);
+}
+
+/* SEARCH */
+
+.search{
+margin-top:10px;
+}
+
+.search input{
+padding:10px 16px;
+width:280px;
+border-radius:25px;
+border:none;
+}
+
+/* HEADER LAYOUT */
+
+.header-left{
+display:flex;
+gap:10px;
+align-items:center;
+position:absolute;
+left:20px;
+}
+
+.header-right{
+display:flex;
+gap: 15px;
+align-items:center;
+position:absolute;
+right:20px;
+}
+
+.brand{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+}
+
+/* GRID */
+
+.car-container{
+width:92%;
+max-width:1300px;
+margin:50px auto;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:45px;
+}
+
+/* GLASSMORPHISM CARD */
+
+.car-card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+border-radius:18px;
+padding:16px;
+transition:.35s;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+position:relative;
+}
+
+.car-card:hover{
+transform:translateY(-6px);
+}
+
+.car-card img{
+width:100%;
+height:180px;      /* makes image bigger */
+object-fit:cover;  /* keeps image nicely cropped */
+border-radius:12px;
+transition:.5s;
+margin-bottom:8px;
+}
+
+.car-card:hover img{
+transform:scale(1.08);
+}
+
+/* TEXT */
+
+.price{
+color:#22c55e;
+font-weight:600;
+margin-top:6px;
+}
+
+.rating{
+color:#facc15;
+font-size:.9rem;
+}
+
+/* FAVORITE BUTTON */
+
+.fav-btn{
+background:none;
+border:none;
+font-size:20px;
+cursor:pointer;
+margin-top:10px;
+padding:5px;
+transition:.3s;
+}
+
+.fav-btn:hover{
+transform:scale(1.2);
+}
+
+.fav-btn.active{
+color:#ff6b6b;
+}
+
+/* PAGE */
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* CART */
+
+.cart-container{
+width:80%;
+margin:20px auto;
+}
+
+/* BUY BUTTON */
+
+.buy-btn{
+display:inline-block;
+margin-top:10px;
+padding:8px 16px;
+border-radius:999px;
+background:#16a34a;
+color:white;
+text-decoration:none;
+font-size:.9rem;
+}
+
+/* DROPDOWN DETAILS */
+
+.car-details{
+
+max-height:0;
+overflow:hidden;
+background:white;
+color:black;
+
+margin-top:12px;
+
+border-radius:10px;
+
+transition:max-height .45s ease,padding .45s ease;
+
+padding:0 14px;
+
+}
+
+.car-card:hover .car-details{
+
+max-height:220px;
+
+padding:12px 14px;
+
+}
+
+/* CHART */
+
+.chart-box{
+
+width:80%;
+
+margin:50px auto;
+
+}
+
+/* CHATBOT */
+
+.chatbot{
+
+position:fixed;
+
+right:20px;
+
+bottom:20px;
+
+background:#1f2937;
+
+padding:14px;
+
+border-radius:10px;
+
+width:260px;
+
+}
+
+.chatbot input{
+
+width:100%;
+
+padding:8px;
+
+border:none;
+
+border-radius:6px;
+
+margin-bottom:6px;
+
+}
+
+/* FAVOURITES */
+
+.fav-link{
+
+position:fixed;
+
+left:20px;
+
+bottom:20px;
+
+background:#2563eb;
+
+padding:12px 18px;
+
+border-radius:30px;
+
+}
+
+</style>
+</head>
+
+<body class="dark">
+
+<header class="header">
+    <div class="header-left">
+        <button class="home-btn" onclick="goHome()"> HOME</button>
+    </div>
+    <div class="brand">BRANDNEXUS - SKODA</div>
+    <div class="header-right">
+        <button class="nav-btn" onclick="showPage('cart')">🛒 Cart (<span id="headerCartCount">0</span>)</button>
+        <button class="nav-btn" onclick="openFavorites()">❤️ Fav (<span id="favCount">0</span>)</button>
+        <button class="nav-btn" onclick="toggleMode()">🌗 Theme</button>
+    </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search" style="text-align:center;margin:20px 0;">
+    <input id="searchInput" placeholder="Search Skoda models..." onkeyup="searchCars()">
+</div>
+
+<!-- EXPLORER PAGE -->
+<div id="explorer" class="page active">
+
+<div class="car-container" id="carContainer"></div>
+
+<div class="chart-box">
+
+<h3>Horsepower Comparison</h3>
+
+<canvas id="compareChart"></canvas>
+
+</div>
+
+<a class="fav-link" onclick="showFavs()">⭐ Favourites</a>
+
+<!-- CHATBOT -->
+
+<div class="chatbot">
+
+<b>Skoda AI Assistant</b>
+
+<input id="chatInput" placeholder="Ask about Skoda cars">
+
+<button onclick="chatbot()">Ask</button>
+
+<p id="chatOutput"></p>
+
+</div>
+
+</div>
+
+<!-- CART PAGE -->
+<div id="cart" class="page">
+    <h2 style="text-align:center;margin-top:20px;">🛒 Your Cart</h2>
+    <div class="cart-container" id="cartItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearCart()" style="background:#ff6b6b;">Clear Cart</button>
+    </div>
+</div>
+
+<!-- FAVORITES PAGE -->
+<div id="favorites" class="page">
+    <h2 style="text-align:center;margin-top:20px;">❤️ Your Favorites</h2>
+    <div class="cart-container" id="favItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearFavorites()" style="background:#ff6b6b;">Clear Favorites</button>
+    </div>
+</div>
+
+<script>
+
+/* BMW DATABASE */
+
+const cars=[
+
+{name:"Skoda 100",price:5500000,rating:4.6,hp:255,img:"images/Skoda100.jpg"},
+{name:"Skoda 105",price:7200000,rating:4.7,hp:335,img:"images/Skoda105.jpg"},
+{name:"Skoda 110L",price:9500000,rating:4.7,hp:375,img:"images/Skoda110L.jpg"},
+{name:"Skoda 110R",price:14000000,rating:4.9,hp:503,img:"images/Skoda110R.jpg"},
+{name:"Skoda 125",price:14000000,rating:4.9,hp:503,img:"IMAGES/Skoda125.png"},
+{name:"Skoda 130LR",price:14000000,rating:4.9,hp:503,img:"images/Skoda130LR.jpg"},
+{name:"Skoda 130RS",price:14000000,rating:4.9,hp:503,img:"images/Skoda130RS.jpg"},
+{name:"Skoda 135",price:14000000,rating:4.9,hp:503,img:"IMAGES/Skoda135.png"},
+{name:"Skoda 418 Popular",price:14000000,rating:4.9,hp:503,img:"IMAGES/Skoda418PopularConverible.jpg"},
+{name:"Skoda 422",price:14000000,rating:4.9,hp:503,img:"images/Skoda422.jpg"},
+{name:"Skoda 430",price:5500000,rating:4.6,hp:255,img:"images/Skoda430.jpg"},
+{name:"Skoda 440",price:7200000,rating:4.7,hp:335,img:"images/Skoda440.jpg"},
+{name:"Skoda 445",price:9500000,rating:4.7,hp:375,img:"images/Skoda445.jpg"},
+{name:"Skoda 450",price:14000000,rating:4.9,hp:503,img:"images/Skoda450.jpg"},
+{name:"Skoda 633",price:14000000,rating:4.9,hp:503,img:"images/Skoda633.jpg"},
+{name:"Skoda 645",price:14000000,rating:4.9,hp:503,img:"images/Skoda645.jpg"},
+{name:"Skoda 650",price:14000000,rating:4.9,hp:503,img:"images/Skoda650.jpg"},
+{name:"Skoda 860",price:14000000,rating:4.9,hp:503,img:"images/Skoda860.jpg"},
+{name:"Skoda 932",price:14000000,rating:4.9,hp:503,img:"images/Skoda932.jpg"},
+{name:"Skoda 995 Popular",price:14000000,rating:4.9,hp:503,img:"IMAGES/Skoda995Popular.webp"},
+{name:"Skoda 1000 MB",price:14000000,rating:4.9,hp:503,img:"images/Skoda1000MB.jpg"},
+{name:"Skoda 1101 Tudor",price:14000000,rating:4.9,hp:503,img:"images/Skoda1101Tudor.jpg"},
+{name:"Skoda 1102",price:14000000,rating:4.9,hp:503,img:"images/Skoda1102.jpg"},
+{name:"Skoda 1200",price:14000000,rating:4.9,hp:503,img:"images/Skoda1200.jpg"},
+{name:"Skoda 1201",price:14000000,rating:4.9,hp:503,img:"images/Skoda1201.jpg"},
+{name:"Skoda 1202",price:14000000,rating:4.9,hp:503,img:"images/Skoda1202.jpg"},
+{name:"Skoda 1203",price:14000000,rating:4.9,hp:503,img:"images/Skoda1203.jpg"},
+{name:"Skoda Popular OHV",price:14000000,rating:4.9,hp:503,img:"images/SkodaPopularOHV.jpg"},
+{name:"Skoda Popular 420 Standard",price:14000000,rating:4.9,hp:503,img:"IMAGES/SkodaPopular420Standard.jpeg"},
+{name:"Skoda Popular Monte Carlo",price:14000000,rating:4.9,hp:503,img:"images/SkodaPopularMonteCarlo.jpg"},
+{name:"Skoda VOS",price:14000000,rating:4.9,hp:503,img:"images/SkodaVOS.jpg"},
+
+{name:"Skoda Favorit 1936",price:14000000,rating:4.9,hp:503,img:"images/SkodaFavorit1936.jpg"},
+{name:"Skoda Favorit 1987",price:14000000,rating:4.9,hp:503,img:"images/SkodaFavorit1987.jpg"},
+{name:"Skoda Felicia 1959",price:14000000,rating:4.9,hp:503,img:"images/SkodaFelicia1959.jpg"},
+{name:"Skoda Felicia 1994",price:14000000,rating:4.9,hp:503,img:"images/SkodaFelicia1994.jpg"},
+{name:"Skoda Forman",price:14000000,rating:4.9,hp:503,img:"images/SkodaForman.jpg"},
+{name:"Skoda Garde",price:14000000,rating:4.9,hp:503,img:"images/SkodaGarde.jpg"},
+{name:"Skoda Citigo",price:14000000,rating:4.9,hp:503,img:"images/SkodaCitigo.jpg"},
+{name:"Skoda Yeti",price:14000000,rating:4.9,hp:503,img:"images/SkodaYeti.jpg"},
+{name:"Skoda Fabia MK1",price:14000000,rating:4.9,hp:503,img:"images/SkodaFabiaMK1.jpg"},
+{name:"Skoda Fabia MK2",price:14000000,rating:4.9,hp:503,img:"images/SkodaFabiaMK2.jpg"},
+{name:"Skoda Fabia MK3",price:14000000,rating:4.9,hp:503,img:"IMAGES/SkodaFabiaMK3.webp"},
+{name:"Skoda Fabia MK4",price:14000000,rating:4.9,hp:503,img:"IMAGES/SkodaFabiaMK4.webp"},
+{name:"Skoda Octavia 1959",price:14000000,rating:4.9,hp:503,img:"images/SkodaOctavia1959.jpg"},
+{name:"Skoda Octavia Combi 1964",price:14000000,rating:4.9,hp:503,img:"images/SkodaOctaviaCombi1964.jpg"},
+{name:"Skoda Octavia 1996",price:14000000,rating:4.9,hp:503,img:"images/SkodaOctavia1996.jpg"},
+{name:"Skoda Octavia 2004",price:14000000,rating:4.9,hp:503,img:"images/SkodaOctavia2004.jpg"},
+{name:"Skoda Octavia 2013",price:14000000,rating:4.9,hp:503,img:"IMAGES/SkodaOctavia2013.webp"},
+{name:"Skoda Octavia 2020",price:14000000,rating:4.9,hp:503,img:"IMAGES/SkodaOctavia2020.jpeg"},
+{name:"Skoda Rapid 1935",price:14000000,rating:4.9,hp:503,img:"images/SkodaRapid1935.jpg"},
+{name:"Skoda Rapid 1984",price:14000000,rating:4.9,hp:503,img:"images/SkodaRapid1984.jpg"},
+{name:"Skoda Rapid 2011",price:14000000,rating:4.9,hp:503,img:"images/SkodaRapid2011.jpg"},
+{name:"Skoda Rapid 2012",price:14000000,rating:4.9,hp:503,img:"images/SkodaRapid2012.jpg"},
+{name:"Skoda Roomster",price:14000000,rating:4.9,hp:503,img:"images/SkodaRoomster.jpg"},
+{name:"Skoda Superb 1934",price:14000000,rating:4.9,hp:503,img:"images/SkodaSuperb1934.jpg"},
+{name:"Skoda Superb OHV",price:14000000,rating:4.9,hp:503,img:"images/SkodaSuperbOHV.jpg"},
+{name:"Skoda Superb 2001",price:14000000,rating:4.9,hp:503,img:"images/SkodaSuperb2001.jpg"},
+{name:"Skoda Superb 2008",price:14000000,rating:4.9,hp:503,img:"images/SkodaSuperb2008.jpg"},
+{name:"Skoda Superb 2015",price:14000000,rating:4.9,hp:503,img:"IMAGES/SkodaSuperb2015.avif"},
+{name:"Skoda Superb 2023",price:14000000,rating:4.9,hp:503,img:"images/SkodaSuperb2023.jpg"},
+{name:"Skoda Elroq",price:14000000,rating:4.9,hp:503,img:"images/SkodaElroq.jpg"},
+{name:"Skoda Enyaq",price:14000000,rating:4.9,hp:503,img:"images/SkodaEnyaq.jpg"},
+{name:"Skoda Kamiq",price:14000000,rating:4.9,hp:503,img:"images/SkodaKamiq.jpg"},
+{name:"Skoda Karoq",price:14000000,rating:4.9,hp:503,img:"images/SkodaKaroq.jpg"},
+{name:"Skoda Kodiaq",price:14000000,rating:4.9,hp:503,img:"IMAGES/SkodaKodiaq.webp"},
+{name:"Skoda Kushaq",price:14000000,rating:4.9,hp:503,img:"IMAGES/SkodaKushaq.avif"},
+{name:"Skoda Kylaq",price:14000000,rating:4.9,hp:503,img:"IMAGES/SkodaKylaq.avif"},
+{name:"Skoda Scala",price:14000000,rating:4.9,hp:503,img:"images/SkodaScala.jpg"},
+{name:"Skoda Slavia",price:14000000,rating:4.9,hp:503,img:"images/SkodaSlavia.jpg"},
+
+
+];
+
+/* CART AND FAVORITES */
+
+let cart = [];
+let favorites = [];
+
+/* DISPLAY */
+
+function displayCars(list){
+
+const container=document.getElementById("carContainer");
+
+container.innerHTML="";
+
+list.forEach(car=>{
+
+let isFaved = favorites.includes(car.name) ? 'active' : '';
+
+// Use priceSync to get real-time price
+const currentPrice = getPrice('skoda', car.name, car.price);
+
+container.innerHTML+=`
+
+<div class="car-card">
+
+<img src="${car.img}">
+
+<h3>${car.name}</h3>
+
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+    <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${car.name}')">❤️</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${car.name}')">🛒</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+</div>
+
+<label>
+<input type="checkbox" value="${car.name}">
+Compare
+</label>
+
+<div class="car-details">
+
+<p><b>Price:</b> <span class="price-display" data-product="${car.name}" data-category="skoda" data-default="${car.price}">₹${currentPrice.toLocaleString('en-IN')}</span></p>
+
+<p><b>Rating:</b> ⭐ ${car.rating}</p>
+
+<p><b>Horsepower:</b> ${car.hp} HP</p>
+
+<p>Transmission: Automatic</p>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+displayCars(cars);
+
+// Initialize price sync for Skoda
+initPriceSync('skoda', cars);
+
+/* SEARCH */
+
+function searchCars(){
+
+const value=document.getElementById("searchInput").value.toLowerCase();
+
+displayCars(cars.filter(c=>c.name.toLowerCase().includes(value)));
+
+}
+
+/* FAVOURITES */
+
+function saveFav(name){
+
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+
+if(!favs.includes(name))favs.push(name);
+
+localStorage.setItem("favs",JSON.stringify(favs));
+
+alert("Saved");
+
+}
+
+function showFavs(){
+
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+
+displayCars(cars.filter(c=>favs.includes(c.name)));
+
+}
+
+/* CHART */
+
+function compareCars(){
+
+let checks=document.querySelectorAll("input[type=checkbox]:checked");
+
+let selected=[...checks].map(c=>cars.find(x=>x.name==c.value));
+
+let names=selected.map(c=>c.name);
+
+let hp=selected.map(c=>c.hp);
+
+new Chart(document.getElementById("compareChart"),{
+
+type:"bar",
+
+data:{
+
+labels:names,
+
+datasets:[{
+
+label:"Horsepower",
+
+data:hp
+
+}]
+
+}
+
+});
+
+}
+
+/* AI CHATBOT (REAL API READY) */
+
+async function chatbot(){
+
+let q=document.getElementById("chatInput").value;
+
+document.getElementById("chatOutput").innerText="Thinking...";
+
+let res=await fetch("https://api.openai.com/v1/chat/completions",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer YOUR_API_KEY"
+},
+
+body:JSON.stringify({
+
+model:"gpt-4o-mini",
+
+messages:[{role:"user",content:q}]
+
+})
+
+});
+
+let data=await res.json();
+
+document.getElementById("chatOutput").innerText=
+data.choices[0].message.content;
+
+}
+
+/* FUNCTIONS */
+
+function goHome(){
+
+    window.location.href = "main.html";
+
+}
+
+function showPage(page){
+
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+    document.getElementById(page).classList.add("active");
+
+    if(page==="cart") renderCart();
+
+    if(page==="favorites") renderFavorites();
+
+}
+
+function addItemToCart(item){
+
+    cart.push(item);
+
+    updateCartCount();
+
+    alert(`${item} added to cart!`);
+
+}
+
+function renderCart(){
+
+    let html="";
+
+    if(cart.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>Your cart is empty</p>";
+
+    }else{
+
+        cart.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("cartItems").innerHTML=html;
+
+}
+
+function clearCart(){
+
+    cart=[];
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+    renderCart();
+
+}
+
+function updateCartCount(){
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+}
+
+function toggleFavorite(item){
+
+    if(favorites.includes(item)){
+
+        favorites = favorites.filter(f => f !== item);
+
+    }else{
+
+        favorites.push(item);
+
+    }
+
+    updateFavCount();
+
+    displayCars(cars); // reload
+
+}
+
+function updateFavCount(){
+
+    document.getElementById("favCount").innerText = favorites.length;
+
+}
+
+function renderFavorites(){
+
+    let html="";
+
+    if(favorites.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>No favorites added yet</p>";
+
+    }else{
+
+        favorites.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("favItems").innerHTML=html;
+
+}
+
+function openFavorites(){
+
+    showPage("favorites");
+
+}
+
+function clearFavorites(){
+
+    favorites=[];
+
+    updateFavCount();
+
+    renderFavorites();
+
+}
+
+function toggleMode(){
+
+    document.body.classList.toggle("light");
+
+    document.body.classList.toggle("dark");
+
+}
+
+function buyItem(){
+
+    window.open('https://www.skoda-auto.com/', '_blank');
+
+}
+
+/* INIT */
+
+displayCars(cars);
+
+updateCartCount();
+
+updateFavCount();
+
+</script>
+
+</body>
+</html>

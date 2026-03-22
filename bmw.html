@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BMW Marketplace - BRANDNEXUS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+/* GLOBAL */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui;
+}
+
+body.dark{
+background:linear-gradient(135deg,#020617,#111827);
+color:rgb(255, 255, 255);
+min-height:100vh;
+}
+
+body.light{
+background:#f1f5f9;
+color:black;
+}
+
+/* HEADER */
+
+.header{
+background: linear-gradient(135deg, #0066ff 0%, #0066ff 40%, #ffffff 40%, #ffffff 50%, #ffffff 50%, #ffffff 100%), linear-gradient(45deg, #0066ff 0%, #0066ff 40%, transparent 40%, transparent 50%, #ffffff 50%, #ffffff 100%);
+background-blend-mode: overlay;
+color:black;
+padding: 35px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:10;
+position:relative;
+}
+
+.brand{
+font-size:32px;
+font-weight:900;
+letter-spacing:3px;
+}
+
+/* HOME BUTTON */
+
+.home-btn, .nav-btn{
+background:#000803;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+margin-right:10px;
+}
+
+.home-btn:hover, .nav-btn:hover{
+background:#000502;
+transform:scale(1.05);
+}
+
+/* SEARCH */
+
+.search{
+margin-top:10px;
+}
+
+.search input{
+padding:10px 16px;
+width:280px;
+border-radius:25px;
+border:none;
+}
+
+/* HEADER LAYOUT */
+
+.header-left{
+display:flex;
+gap:10px;
+align-items:center;
+position:absolute;
+left:20px;
+}
+
+.header-right{
+display:flex;
+gap: 15px;
+align-items:center;
+position:absolute;
+right:20px;
+}
+
+.brand{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+}
+
+/* GRID */
+
+.car-container{
+width:92%;
+max-width:1300px;
+margin:50px auto;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:45px;
+}
+
+/* GLASSMORPHISM CARD */
+
+.car-card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+border-radius:18px;
+padding:16px;
+transition:.35s;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+position:relative;
+}
+
+.car-card:hover{
+transform:translateY(-6px);
+}
+
+.car-card img{
+width:100%;
+height:180px;      /* makes image bigger */
+object-fit:cover;  /* keeps image nicely cropped */
+border-radius:12px;
+transition:.5s;
+margin-bottom:8px;
+}
+
+.car-card:hover img{
+transform:scale(1.08);
+}
+
+/* TEXT */
+
+.price{
+color:#22c55e;
+font-weight:600;
+margin-top:6px;
+}
+
+.rating{
+color:#facc15;
+font-size:.9rem;
+}
+
+/* FAVORITE BUTTON */
+
+.fav-btn{
+background:none;
+border:none;
+font-size:20px;
+cursor:pointer;
+margin-top:10px;
+padding:5px;
+transition:.3s;
+}
+
+.fav-btn:hover{
+transform:scale(1.2);
+}
+
+.fav-btn.active{
+color:#ff6b6b;
+}
+
+/* PAGE */
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* CART */
+
+.cart-container{
+width:80%;
+margin:20px auto;
+}
+
+/* BUY BUTTON */
+
+.buy-btn{
+display:inline-block;
+margin-top:10px;
+padding:8px 16px;
+border-radius:999px;
+background:#16a34a;
+color:white;
+text-decoration:none;
+font-size:.9rem;
+}
+
+/* DROPDOWN DETAILS */
+
+.car-details{
+
+max-height:0;
+overflow:hidden;
+background:white;
+color:black;
+
+margin-top:12px;
+
+border-radius:10px;
+
+transition:max-height .45s ease,padding .45s ease;
+
+padding:0 14px;
+
+}
+
+.car-card:hover .car-details{
+
+max-height:220px;
+
+padding:12px 14px;
+
+}
+
+/* CHART */
+
+.chart-box{
+
+width:80%;
+
+margin:50px auto;
+
+}
+
+/* CHATBOT */
+
+.chatbot{
+
+position:fixed;
+
+right:20px;
+
+bottom:20px;
+
+background:#1f2937;
+
+padding:14px;
+
+border-radius:10px;
+
+width:260px;
+
+}
+
+.chatbot input{
+
+width:100%;
+
+padding:8px;
+
+border:none;
+
+border-radius:6px;
+
+margin-bottom:6px;
+
+}
+
+/* FAVOURITES */
+
+.fav-link{
+
+position:fixed;
+
+left:20px;
+
+bottom:20px;
+
+background:#2563eb;
+
+padding:12px 18px;
+
+border-radius:30px;
+
+}
+
+</style>
+</head>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+
+<!-- Price Sync Library -->
+<script src="priceSync.js"></script>
+
+<body class="dark">
+
+<header class="header">
+    <div class="header-left">
+        <button class="home-btn" onclick="goHome()"> HOME</button>
+    </div>
+    <div class="brand">BRANDNEXUS - BMW</div>
+    <div class="header-right">
+        <button class="nav-btn" onclick="showPage('cart')">🛒 Cart (<span id="headerCartCount">0</span>)</button>
+        <button class="nav-btn" onclick="openFavorites()">❤️ Fav (<span id="favCount">0</span>)</button>
+        <button class="nav-btn" onclick="toggleMode()">🌗 Theme</button>
+    </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search" style="text-align:center;margin:20px 0;">
+    <input id="searchInput" placeholder="Search BMW models..." onkeyup="searchCars()">
+</div>
+
+<!-- EXPLORER PAGE -->
+<div id="explorer" class="page active">
+
+<div class="car-container" id="carContainer"></div>
+
+<div class="chart-box">
+
+<h3>Horsepower Comparison</h3>
+
+<canvas id="compareChart"></canvas>
+
+</div>
+
+<a class="fav-link" onclick="showFavs()">⭐ Favourites</a>
+
+<!-- CHATBOT -->
+
+<div class="chatbot">
+
+<b>BMW AI Assistant</b>
+
+<input id="chatInput" placeholder="Ask about BMW cars">
+
+<button onclick="chatbot()">Ask</button>
+
+<p id="chatOutput"></p>
+
+</div>
+
+</div>
+
+<!-- CART PAGE -->
+<div id="cart" class="page">
+    <h2 style="text-align:center;margin-top:20px;">🛒 Your Cart</h2>
+    <div class="cart-container" id="cartItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearCart()" style="background:#ff6b6b;">Clear Cart</button>
+    </div>
+</div>
+
+<!-- FAVORITES PAGE -->
+<div id="favorites" class="page">
+    <h2 style="text-align:center;margin-top:20px;">❤️ Your Favorites</h2>
+    <div class="cart-container" id="favItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearFavorites()" style="background:#ff6b6b;">Clear Favorites</button>
+    </div>
+</div>
+
+<script>
+
+/* BMW DATABASE */
+
+const cars=[
+
+{name:"BMW 1 Series (E81)",price:5500000,rating:4.6,hp:255,img:"images/BMW1SeriesE81.jpg"},
+{name:"BMW 1 Series (E82)",price:7200000,rating:4.7,hp:335,img:"images/BMW1SeriesE82.jpg"},
+{name:"BMW 1 Series (E87)",price:9500000,rating:4.7,hp:375,img:"images/BMW1SeriesE87.jpg"},
+{name:"BMW 1 Series (E88)",price:14000000,rating:4.9,hp:503,img:"images/BMW1SeriesE88.jpg"},
+{name:"BMW 1 Series (F20)",price:14000000,rating:4.9,hp:503,img:"images/BMW1SeriesF20.jpg"},
+{name:"BMW 1 Series (F21)",price:14000000,rating:4.9,hp:503,img:"images/BMW1SeriesF21.jpg"},
+{name:"BMW 1 Series (F40)",price:14000000,rating:4.9,hp:503,img:"IMAGES/BMW1SeriesF40.webp"},
+{name:"BMW 1 Series (F52)",price:14000000,rating:4.9,hp:503,img:"images/BMW1SeriesF52.jpg"},
+{name:"BMW 1 Series (F70)",price:14000000,rating:4.9,hp:503,img:"IMAGES/BMW1SeriesF70.webp"},
+{name:"BMW 1 Series (MCoupe)",price:14000000,rating:4.9,hp:503,img:"IMAGES/BMW1SeriesMCoupe.avif"},
+
+{name:"BMW 2 Series (1600-2)",price:14000000,rating:4.9,hp:503,img:"images/BMW2Series1600-2.jpg"},
+{name:"BMW 2 Series (Active Tourer)",price:14000000,rating:4.9,hp:503,img:"images/BMW2SeriesActiveTourer.jpg"},
+{name:"BMW 2 Series (F22)",price:14000000,rating:4.9,hp:503,img:"images/BMW2SeriesF22.jpg"},
+{name:"BMW 2 Series (F23)",price:14000000,rating:4.9,hp:503,img:"images/BMW2SeriesF23.jpg"},
+{name:"BMW 2 Series (G42)",price:14000000,rating:4.9,hp:503,img:"images/BMW2SeriesG42.jpg"},
+{name:"BMW 2 Series (Gran Coupe)",price:14000000,rating:4.9,hp:503,img:"images/BMW2SeriesGranCoupe.jpg"},
+{name:"BMW 2 Series (Gran Tourer)",price:14000000,rating:4.9,hp:503,img:"IMAGES/BMW2SeriesGranTourer.webp"},
+
+{name:"BMW 1500",price:3500000,rating:4.4,hp:181,img:"images/BMW1500.jpg"},
+{name:"BMW 1600 GT",price:3500000,rating:4.4,hp:181,img:"images/BMW1600GT.jpg"},
+{name:"BMW 303",price:3500000,rating:4.4,hp:181,img:"images/BMW303.jpg"},
+{name:"BMW 320 Cabriolet",price:3500000,rating:4.4,hp:181,img:"IMAGES/BMW320.webp"},
+{name:"BMW 326",price:3500000,rating:4.4,hp:181,img:"images/BMW326.jpg"},
+{name:"BMW 327",price:3500000,rating:4.4,hp:181,img:"images/BMW327.jpg"},
+{name:"BMW 328",price:3500000,rating:4.4,hp:181,img:"IMAGES/BMW328.webp"},
+{name:"BMW 329",price:3500000,rating:4.4,hp:181,img:"images/BMW329.jpg"},
+{name:"BMW 335",price:3500000,rating:4.4,hp:181,img:"IMAGES/BMW335.png"},
+{name:"BMW 340",price:3500000,rating:4.4,hp:181,img:"images/BMW340.jpg"},
+{name:"BMW 501",price:3500000,rating:4.4,hp:181,img:"images/BMW501.jpg"},
+{name:"BMW 502-V8",price:4000000,rating:4.4,hp:228,img:"IMAGES/BMW502-V8.avif"},
+{name:"BMW 503",price:3500000,rating:4.4,hp:181,img:"images/BMW503.jpg"},
+{name:"BMW 507",price:3500000,rating:4.4,hp:181,img:"IMAGES/BMW507.jpeg"},
+{name:"BMW 600",price:3500000,rating:4.4,hp:181,img:"images/BMW600.jpg"},
+{name:"BMW 700",price:3500000,rating:4.4,hp:181,img:"images/BMW700.jpg"},
+{name:"BMW 3/15 DA-1",price:6500000,rating:4.5,hp:255,img:"images/BMW3-15da1.jpg"},
+{name:"BMW 3/15 DA-2",price:9000000,rating:4.6,hp:315,img:"images/BMW3-15da2.jpg"},
+{name:"BMW 3/15 DA-3(Wartburg)",price:18000000,rating:4.8,hp:375,img:"images/BMW3-15da3Wartburg.jpg"},
+{name:"BMW 3/15 DA-4",price:21000000,rating:4.8,hp:523,img:"images/BMW3-15da4.jpg"},
+{name:"BMW 3/20",price:21000000,rating:4.8,hp:523,img:"IMAGES/BMW3-20.png"},
+{name:"BMW New Six(E3)",price:21000000,rating:4.8,hp:523,img:"IMAGES/BMWNewSix.webp"},
+
+{name:"BMW 3 Series Compact",price:4500000,rating:4.5,hp:241,img:"images/BMW3SeriesCompact.jpg"},
+{name:"BMW 3 Series E21",price:4800000,rating:4.5,hp:241,img:"images/BMW3SeriesE21.jpg"},
+{name:"BMW 3 Series E30",price:7000000,rating:4.6,hp:248,img:"IMAGES/BMW3SeriesE30.webp"},
+{name:"BMW 3 Series E36",price:7500000,rating:4.6,hp:248,img:"images/BMW3SeriesE36.jpg"},
+{name:"BMW 3 Series E46",price:11000000,rating:4.7,hp:335,img:"images/BMW3SeriesE46.jpg"},
+{name:"BMW 3 Series E90 (Saloon)",price:12500000,rating:4.8,hp:375,img:"images/BMW3SeriesE90.jpg"},
+{name:"BMW 3 Series E91 (Touring)",price:4800000,rating:4.5,hp:241,img:"images/BMW3SeriesE91.jpg"},
+{name:"BMW 3 Series E92 (Coupe)",price:7000000,rating:4.6,hp:248,img:"images/BMW3SeriesE92.jpg"},
+{name:"BMW 3 Series E93 (Convertible)",price:7000000,rating:4.6,hp:248,img:"IMAGES/BMW3SeriesE93.webp"},
+{name:"BMW 3 Series F30 (Sedan)",price:7500000,rating:4.6,hp:248,img:"images/BMW3SeriesF30.jpg"},
+{name:"BMW 3 Series F31 (Touring)",price:11000000,rating:4.7,hp:335,img:"images/BMW3SeriesF31.jpg"},
+{name:"BMW 3 Series F34 (Gran Tourismo)",price:12500000,rating:4.8,hp:375,img:"images/BMW3SeriesF34.jpg"},
+{name:"BMW 3 Series G20 (Sedan)",price:4800000,rating:4.5,hp:241,img:"images/BMW3SeriesG20.jpg"},
+{name:"BMW 3 Series G21 (Touring)",price:7000000,rating:4.6,hp:248,img:"images/BMW3SeriesG21.jpg"},
+
+{name:"BMW 4 Series F32 (Coupe)",price:7000000,rating:4.6,hp:248,img:"images/BMW4SeriesF32.jpg"},
+{name:"BMW 4 Series F33 (Convertible)",price:7500000,rating:4.6,hp:248,img:"images/BMW4SeriesF33.jpg"},
+{name:"BMW 4 Series F36 (Gran Coupe)",price:11000000,rating:4.7,hp:335,img:"images/BMW4SeriesF36.jpg"},
+{name:"BMW 4 Series G22 (Coupe)",price:12500000,rating:4.8,hp:375,img:"images/BMW4SeriesG22.jpg"},
+{name:"BMW 4 Series G23 (Convertible)",price:4800000,rating:4.5,hp:241,img:"images/BMW4SeriesG23.jpg"},
+{name:"BMW 4 Series G26 (Gran Coupe)",price:7000000,rating:4.6,hp:248,img:"images/BMW4SeriesG26.jpg"},
+
+{name:"BMW 5 Series E12",price:4500000,rating:4.5,hp:241,img:"IMAGES/BMW5SeriesE12.webp"},
+{name:"BMW 5 Series E28",price:4800000,rating:4.5,hp:241,img:"IMAGES/BMW5SeriesE28.webp"},
+{name:"BMW 5 Series E34",price:7000000,rating:4.6,hp:248,img:"IMAGES/BMW5SeriesE34.webp"},
+{name:"BMW 5 Series E39",price:7500000,rating:4.6,hp:248,img:"images/BMW5SeriesE39.jpg"},
+{name:"BMW 5 Series E60 (Saloon)",price:11000000,rating:4.7,hp:335,img:"images/BMW5SeriesE60.jpg"},
+{name:"BMW 5 Series E61 (Touring)",price:12500000,rating:4.8,hp:375,img:"images/BMW5SeriesE61.jpg"},
+{name:"BMW 5 Series F07 (Gran Tourismo)",price:4800000,rating:4.5,hp:241,img:"images/BMW5SeriesF07.jpg"},
+{name:"BMW 5 Series F10 (Saloon)",price:7000000,rating:4.6,hp:248,img:"images/BMW5SeriesF10.jpg"},
+{name:"BMW 5 Series F11 (Touring)",price:7000000,rating:4.6,hp:248,img:"images/BMW5SeriesF11.jpg"},
+{name:"BMW 5 Series F18 (LongWheel Base Saloon)",price:7500000,rating:4.6,hp:248,img:"images/BMW5SeriesF18.jpg"},
+{name:"BMW 5 Series G30 (Sedan)",price:11000000,rating:4.7,hp:335,img:"images/BMW5SeriesG30.jpg"},
+{name:"BMW 5 Series G31 (Touring)",price:12500000,rating:4.8,hp:375,img:"IMAGES/BMW5SeriesG31.webp"},
+{name:"BMW 5 Series G60 (Saloon)",price:4800000,rating:4.5,hp:241,img:"images/BMW5SeriesG60.jpg"},
+{name:"BMW 5 Series G61 (Touring)",price:7000000,rating:4.6,hp:248,img:"images/BMW5SeriesG61.jpg"},
+{name:"BMW 5 Series G68 (LongWheel Based Sedan)",price:7000000,rating:4.6,hp:248,img:"images/BMW5SeriesG68.jpg"},
+
+{name:"BMW 6 Series E24",price:4500000,rating:4.5,hp:241,img:"IMAGES/BMW6SeriesE24.png"},
+{name:"BMW 6 Series E63 (Coupe)",price:4800000,rating:4.5,hp:241,img:"IMAGES/BMW6SeriesE63.webp"},
+{name:"BMW 6 Series E64 (Convertible)",price:7000000,rating:4.6,hp:248,img:"images/BMW6SeriesE64.jpg"},
+{name:"BMW 6 Series F06 (Gran Tourismo)",price:4800000,rating:4.5,hp:241,img:"images/BMW6SeriesF06.jpg"},
+{name:"BMW 6 Series F12 (Convertible)",price:7000000,rating:4.6,hp:248,img:"IMAGES/BMW6SeriesF12.webp"},
+{name:"BMW 6 Series F13 (Coupe)",price:7000000,rating:4.6,hp:248,img:"images/BMW6SeriesF13.jpg"},
+{name:"BMW 6 Series G32 (Gran Tourismo)",price:12500000,rating:4.8,hp:375,img:"images/BMW6SeriesG32.jpg"},
+
+{name:"BMW 7 Series E23",price:4500000,rating:4.5,hp:241,img:"images/BMW7SeriesE23.jpg"},
+{name:"BMW 7 Series E32",price:4800000,rating:4.5,hp:241,img:"images/BMW7SeriesE32.jpg"},
+{name:"BMW 7 Series E38",price:7000000,rating:4.6,hp:248,img:"images/BMW7SeriesE38.jpg"},
+{name:"BMW 7 Series E65",price:7500000,rating:4.6,hp:248,img:"images/BMW7SeriesE65.jpg"},
+{name:"BMW 7 Series E66 (Saloon)",price:11000000,rating:4.7,hp:335,img:"images/BMW7SeriesE66.jpg"},
+{name:"BMW 7 Series F01 (ShortWheel Base Luxury Sedan)",price:12500000,rating:4.8,hp:375,img:"IMAGES/BMW7SeriesF01.webp"},
+{name:"BMW 7 Series F02 (LongWheel Base Luxury Sedan)",price:4800000,rating:4.5,hp:241,img:"images/BMW7SeriesF02.jpg"},
+{name:"BMW 7 Series G11 (ShortWheel Base Luxury Saloon)",price:7000000,rating:4.6,hp:248,img:"images/BMW7SeriesG11.jpg"},
+{name:"BMW 7 Series G12 (LongWheel Base Luxury Saloon)",price:7000000,rating:4.6,hp:248,img:"images/BMW7SeriesG12.jpg"},
+{name:"BMW 7 Series G70",price:7500000,rating:4.6,hp:248,img:"IMAGES/BMW7SeriesG70.webp"},
+
+{name:"BMW 8 Series E31",price:4500000,rating:4.5,hp:241,img:"images/BMW8SeriesE31.jpg"},
+{name:"BMW 8 Series G14 (Convertible)",price:4800000,rating:4.5,hp:241,img:"images/BMW8SeriesG14.jpg"},
+{name:"BMW 8 Series G15 (Coupe)",price:7000000,rating:4.6,hp:248,img:"images/BMW8SeriesG15.jpg"},
+{name:"BMW 8 Series G16 (Gran Coupe)",price:7500000,rating:4.6,hp:248,img:"images/BMW8SeriesG16.jpg"},
+
+{name:"BMW X1",price:12000000,rating:4.8,hp:453,img:"IMAGES/BMWX1.avif"},
+{name:"BMW X1 E84",price:12000000,rating:4.8,hp:453,img:"images/BMWX1E84.jpg"},
+{name:"BMW X1 F48",price:13000000,rating:4.9,hp:473,img:"images/BMWX1F48.jpg"},
+{name:"BMW X1 U11",price:17000000,rating:4.9,hp:617,img:"IMAGES/BMWX1U11.webp"},
+{name:"BMW X2",price:19000000,rating:4.8,hp:560,img:"images/BMWX2.jpg"},
+{name:"BMW X3",price:22000000,rating:4.9,hp:617,img:"IMAGES/BMWX3.avif"},
+{name:"BMW X4",price:12000000,rating:4.8,hp:453,img:"images/BMWX4.jpg"},
+{name:"BMW X5",price:12000000,rating:4.8,hp:453,img:"images/BMWX5.jpg"},
+{name:"BMW X5 E53",price:19000000,rating:4.8,hp:560,img:"images/BMWX5E53.jpg"},
+{name:"BMW X5 E70",price:22000000,rating:4.9,hp:617,img:"images/BMWX5E70.jpg"},
+{name:"BMW X5 F15",price:12000000,rating:4.8,hp:453,img:"images/BMWX5F15.jpg"},
+{name:"BMW X5 F85",price:12000000,rating:4.8,hp:453,img:"images/BMWX5F85.jpg"},
+{name:"BMW X6",price:19000000,rating:4.8,hp:560,img:"IMAGES/BMWX6.avif"},
+{name:"BMW X7",price:22000000,rating:4.9,hp:617,img:"IMAGES/BMWX7.webp"},
+
+{name:"BMW M1",price:12000000,rating:4.8,hp:453,img:"images/BMWM1.jpg"},
+{name:"BMW M2",price:12000000,rating:4.8,hp:453,img:"IMAGES/BMWM2.avif"},
+{name:"BMW M3",price:13000000,rating:4.9,hp:473,img:"IMAGES/BMWM3.avif"},
+{name:"BMW M4",price:17000000,rating:4.9,hp:617,img:"IMAGES/BMWM4.avif"},
+{name:"BMW M5",price:19000000,rating:4.8,hp:560,img:"images/BMWM5.jpg"},
+{name:"BMW M6",price:22000000,rating:4.9,hp:617,img:"IMAGES/BMWM6.avif"},
+{name:"BMW M7",price:12000000,rating:4.8,hp:453,img:"images/BMWM7.jpg"},
+{name:"BMW M8",price:12000000,rating:4.8,hp:453,img:"images/BMWM8.jpg"},
+
+{name:"BMW i3",price:3000000,rating:4.3,hp:168,img:"images/BMWi3.jpg"},
+{name:"BMW i4",price:7200000,rating:4.6,hp:335,img:"images/BMWi4.jpg"},
+{name:"BMW i7",price:20000000,rating:4.8,hp:536,img:"IMAGES/BMWi7.avif"},
+{name:"BMW i8",price:26000000,rating:4.8,hp:369,img:"IMAGES/BMWi8.webp"},
+{name:"BMW iX",price:12000000,rating:4.7,hp:516,img:"images/BMWiX.jpg"},
+{name:"BMW iX3",price:9000000,rating:4.7,hp:286,img:"IMAGES/bmwix3.webp"},
+
+{name:"BMW Z1",price:3000000,rating:4.3,hp:168,img:"images/BMWZ1.jpg"},
+{name:"BMW Z2",price:7200000,rating:4.6,hp:335,img:"IMAGES/BMWZ2.webp"},
+{name:"BMW Z3",price:20000000,rating:4.8,hp:536,img:"IMAGES/BMWZ3.jpeg"},
+{name:"BMW Z3 M Roadster",price:26000000,rating:4.8,hp:369,img:"IMAGES/BMWZ3MRoadster.avif"},
+{name:"BMW Z4 E85",price:12000000,rating:4.7,hp:516,img:"IMAGES/BMWZ4E85.png"},
+{name:"BMW Z4 E89",price:9000000,rating:4.7,hp:286,img:"images/BMWZ4E89.jpg"},
+{name:"BMW Z4 M Roadster",price:12000000,rating:4.7,hp:516,img:"images/BMWZ4MRoadster.jpg"},
+{name:"BMW Z8",price:9000000,rating:4.7,hp:286,img:"images/BMWZ8.jpg"}
+
+];
+
+/* CART AND FAVORITES */
+
+let cart = [];
+let favorites = [];
+
+/* DISPLAY */
+
+function displayCars(list){
+
+const container=document.getElementById("carContainer");
+
+container.innerHTML="";
+
+list.forEach((car, index)=>{
+
+let isFaved = favorites.includes(car.name) ? 'active' : '';
+
+// Use priceSync to get real-time price
+const currentPrice = getPrice('bmw', car.name, car.price);
+
+container.innerHTML+=`
+
+<div class="car-card">
+
+<img src="${car.img}">
+
+<h3>${car.name}</h3>
+
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+    <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${car.name}')">❤️</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${car.name}')">🛒</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+</div>
+
+<label>
+<input type="checkbox" value="${car.name}">
+Compare
+</label>
+
+<div class="car-details">
+
+<p><b>Price:</b> <span class="price-display" data-product="${car.name}" data-category="bmw" data-default="${car.price}">₹${currentPrice.toLocaleString('en-IN')}</span></p>
+
+<p><b>Rating:</b> ⭐ ${car.rating}</p>
+
+<p><b>Horsepower:</b> ${car.hp} HP</p>
+
+<p>Transmission: Automatic</p>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+displayCars(cars);
+
+// Initialize price sync for BMW
+initPriceSync('bmw', cars);
+
+/* SEARCH */
+
+function searchCars(){
+
+const value=document.getElementById("searchInput").value.toLowerCase();
+
+displayCars(cars.filter(c=>c.name.toLowerCase().includes(value)));
+
+}
+
+/* FAVOURITES */
+
+function saveFav(name){
+
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+
+if(!favs.includes(name))favs.push(name);
+
+localStorage.setItem("favs",JSON.stringify(favs));
+
+alert("Saved");
+
+}
+
+function showFavs(){
+
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+
+displayCars(cars.filter(c=>favs.includes(c.name)));
+
+}
+
+/* CHART */
+
+function compareCars(){
+
+let checks=document.querySelectorAll("input[type=checkbox]:checked");
+
+let selected=[...checks].map(c=>cars.find(x=>x.name==c.value));
+
+let names=selected.map(c=>c.name);
+
+let hp=selected.map(c=>c.hp);
+
+new Chart(document.getElementById("compareChart"),{
+
+type:"bar",
+
+data:{
+
+labels:names,
+
+datasets:[{
+
+label:"Horsepower",
+
+data:hp
+
+}]
+
+}
+
+});
+
+}
+
+/* AI CHATBOT (REAL API READY) */
+
+async function chatbot(){
+
+let q=document.getElementById("chatInput").value;
+
+document.getElementById("chatOutput").innerText="Thinking...";
+
+let res=await fetch("https://api.openai.com/v1/chat/completions",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer YOUR_API_KEY"
+},
+
+body:JSON.stringify({
+
+model:"gpt-4o-mini",
+
+messages:[{role:"user",content:q}]
+
+})
+
+});
+
+let data=await res.json();
+
+document.getElementById("chatOutput").innerText=
+data.choices[0].message.content;
+
+}
+
+/* FUNCTIONS */
+
+function goHome(){
+
+    window.location.href = "main.html";
+
+}
+
+function showPage(page){
+
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+    document.getElementById(page).classList.add("active");
+
+    if(page==="cart") renderCart();
+
+    if(page==="favorites") renderFavorites();
+
+}
+
+function addItemToCart(item){
+
+    cart.push(item);
+
+    updateCartCount();
+
+    alert(`${item} added to cart!`);
+
+}
+
+function renderCart(){
+
+    let html="";
+
+    if(cart.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>Your cart is empty</p>";
+
+    }else{
+
+        cart.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("cartItems").innerHTML=html;
+
+}
+
+function clearCart(){
+
+    cart=[];
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+    renderCart();
+
+}
+
+function updateCartCount(){
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+}
+
+function toggleFavorite(item){
+
+    if(favorites.includes(item)){
+
+        favorites = favorites.filter(f => f !== item);
+
+    }else{
+
+        favorites.push(item);
+
+    }
+
+    updateFavCount();
+
+    displayCars(cars);
+
+}
+
+function updateFavCount(){
+
+    document.getElementById("favCount").innerText = favorites.length;
+
+}
+
+function renderFavorites(){
+
+    let html="";
+
+    if(favorites.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>No favorites added yet</p>";
+
+    }else{
+
+        favorites.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("favItems").innerHTML=html;
+
+}
+
+function openFavorites(){
+
+    showPage("favorites");
+
+}
+
+function clearFavorites(){
+
+    favorites=[];
+
+    updateFavCount();
+
+    renderFavorites();
+
+}
+
+function toggleMode(){
+
+    document.body.classList.toggle("light");
+
+    document.body.classList.toggle("dark");
+
+}
+
+function buyItem(){
+
+    window.open('https://www.bmw.com/', '_blank');
+
+}
+
+/* INIT */
+
+displayCars(cars);
+
+updateCartCount();
+
+updateFavCount();
+
+</script>
+
+</body>
+</html>

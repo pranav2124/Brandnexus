@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Kawasaki Marketplace - BRANDNEXUS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+
+<!-- Price Sync Library -->
+<script src="priceSync.js"></script>
+
+<style>
+
+/* GLOBAL */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:system-ui;
+}
+
+body.dark{
+background:linear-gradient(135deg,#020617,#111827);
+color:rgb(255, 255, 255);
+min-height:100vh;
+}
+
+body.light{
+background:#f1f5f9;
+color:black;
+}
+
+/* HEADER */
+
+.header{
+background: linear-gradient(135deg, #023a02 0%, #023a02 40%, #000000 40%, #000000 50%, #000000 50%, #000000 100%), linear-gradient(45deg, #5bbf43 0%, #5bbf43 40%, transparent 40%, transparent 50%, #000000 50%, #000000 100%);
+background-blend-mode: overlay;
+color:black;
+padding: 35px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:10;
+position:relative;
+}
+
+.brand{
+font-size:32px;
+font-weight:900;
+letter-spacing:3px;
+color:white;
+}
+
+/* HOME BUTTON */
+
+.home-btn, .nav-btn{
+background:#000803;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:25px;
+cursor:pointer;
+font-weight:bold;
+margin-right:10px;
+}
+
+.home-btn:hover, .nav-btn:hover{
+background:#000502;
+transform:scale(1.05);
+}
+
+/* SEARCH */
+
+.search{
+margin-top:10px;
+}
+
+.search input{
+padding:10px 16px;
+width:280px;
+border-radius:25px;
+border:none;
+}
+
+/* HEADER LAYOUT */
+
+.header-left{
+display:flex;
+gap:10px;
+align-items:center;
+position:absolute;
+left:20px;
+}
+
+.header-right{
+display:flex;
+gap: 15px;
+align-items:center;
+position:absolute;
+right:20px;
+}
+
+.brand{
+position:absolute;
+left:50%;
+transform:translateX(-50%);
+}
+
+/* GRID */
+
+.car-container{
+width:92%;
+max-width:1300px;
+margin:50px auto;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:45px;
+}
+
+/* GLASSMORPHISM CARD */
+
+.car-card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(12px);
+border-radius:18px;
+padding:16px;
+transition:.35s;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+position:relative;
+}
+
+.car-card:hover{
+transform:translateY(-6px);
+}
+
+.car-card img{
+width:100%;
+height:180px;      /* makes image bigger */
+object-fit:cover;  /* keeps image nicely cropped */
+border-radius:12px;
+transition:.5s;
+margin-bottom:8px;
+}
+
+.car-card:hover img{
+transform:scale(1.08);
+}
+
+/* TEXT */
+
+.price{
+color:#22c55e;
+font-weight:600;
+margin-top:6px;
+}
+
+.rating{
+color:#facc15;
+font-size:.9rem;
+}
+
+/* FAVORITE BUTTON */
+
+.fav-btn{
+background:none;
+border:none;
+font-size:20px;
+cursor:pointer;
+margin-top:10px;
+padding:5px;
+transition:.3s;
+}
+
+.fav-btn:hover{
+transform:scale(1.2);
+}
+
+.fav-btn.active{
+color:#ff6b6b;
+}
+
+/* PAGE */
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* CART */
+
+.cart-container{
+width:80%;
+margin:20px auto;
+}
+
+/* BUY BUTTON */
+
+.buy-btn{
+display:inline-block;
+margin-top:10px;
+padding:8px 16px;
+border-radius:999px;
+background:#16a34a;
+color:white;
+text-decoration:none;
+font-size:.9rem;
+}
+
+/* DROPDOWN DETAILS */
+
+.car-details{
+
+max-height:0;
+overflow:hidden;
+background:white;
+color:black;
+
+margin-top:12px;
+
+border-radius:10px;
+
+transition:max-height .45s ease,padding .45s ease;
+
+padding:0 14px;
+
+}
+
+.car-card:hover .car-details{
+
+max-height:220px;
+
+padding:12px 14px;
+
+}
+
+/* CHART */
+
+.chart-box{
+
+width:80%;
+
+margin:50px auto;
+
+}
+
+/* CHATBOT */
+
+.chatbot{
+
+position:fixed;
+
+right:20px;
+
+bottom:20px;
+
+background:#1f2937;
+
+padding:14px;
+
+border-radius:10px;
+
+width:260px;
+
+}
+
+.chatbot input{
+
+width:100%;
+
+padding:8px;
+
+border:none;
+
+border-radius:6px;
+
+margin-bottom:6px;
+
+}
+
+/* FAVOURITES */
+
+.fav-link{
+
+position:fixed;
+
+left:20px;
+
+bottom:20px;
+
+background:#2563eb;
+
+padding:12px 18px;
+
+border-radius:30px;
+
+}
+
+</style>
+</head>
+
+<body class="dark">
+
+<header class="header">
+    <div class="header-left">
+        <button class="home-btn" onclick="goHome()"> HOME</button>
+    </div>
+    <div class="brand">BRANDNEXUS - KAWASAKI</div>
+    <div class="header-right">
+        <button class="nav-btn" onclick="showPage('cart')">🛒 Cart (<span id="headerCartCount">0</span>)</button>
+        <button class="nav-btn" onclick="openFavorites()">❤️ Fav (<span id="favCount">0</span>)</button>
+        <button class="nav-btn" onclick="toggleMode()">🌗 Theme</button>
+    </div>
+</header>
+
+<!-- SEARCH -->
+<div class="search" style="text-align:center;margin:20px 0;">
+    <input id="searchInput" placeholder="Search Kawasaki models..." onkeyup="searchCars()">
+</div>
+
+<!-- EXPLORER PAGE -->
+<div id="explorer" class="page active">
+
+<div class="car-container" id="carContainer"></div>
+
+<div class="chart-box">
+
+<h3>Horsepower Comparison</h3>
+
+<canvas id="compareChart"></canvas>
+
+</div>
+
+<a class="fav-link" onclick="showFavs()">⭐ Favourites</a>
+
+<!-- CHATBOT -->
+
+<div class="chatbot">
+
+<b>Kawasaki AI Assistant</b>
+
+<input id="chatInput" placeholder="Ask about Kawasaki cars">
+
+<button onclick="chatbot()">Ask</button>
+
+<p id="chatOutput"></p>
+
+</div>
+
+</div>
+
+<!-- CART PAGE -->
+<div id="cart" class="page">
+    <h2 style="text-align:center;margin-top:20px;">🛒 Your Cart</h2>
+    <div class="cart-container" id="cartItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearCart()" style="background:#ff6b6b;">Clear Cart</button>
+    </div>
+</div>
+
+<!-- FAVORITES PAGE -->
+<div id="favorites" class="page">
+    <h2 style="text-align:center;margin-top:20px;">❤️ Your Favorites</h2>
+    <div class="cart-container" id="favItems"></div>
+    <div style="text-align:center;margin-top:20px;">
+        <button class="nav-btn" onclick="showPage('explorer')">← Back to Explorer</button>
+        <button class="nav-btn" onclick="clearFavorites()" style="background:#ff6b6b;">Clear Favorites</button>
+    </div>
+</div>
+
+<script>
+
+/* BMW DATABASE */
+
+const cars=[
+
+{name:"Kawasaki 545 LTD",price:14000000,rating:4.9,hp:503,img:"images/Kawasaki545LTD.jpg"},
+{name:"Kawasaki Eliminator 400",price:5500000,rating:4.6,hp:255,img:"images/KawasakiEliminator.jpg"},
+{name:"Kawasaki Eliminator 500",price:7200000,rating:4.7,hp:335,img:"IMAGES/KawasakiEliminator500.avif"},
+{name:"Kawasaki ELiminator EL125",price:9500000,rating:4.7,hp:375,img:"images/KawasakiEliminatorEL125.jpg"},
+{name:"Kawasaki Eliminator VN250",price:14000000,rating:4.9,hp:503,img:"images/KawasakiEliminatorVN250.jpg"},
+{name:"Kawasaki Eliminator ZL400",price:14000000,rating:4.9,hp:503,img:"images/KawasakiEliminatorZL400.jpg"},
+{name:"Kawasaki Eliminator ZL600",price:14000000,rating:4.9,hp:503,img:"images/KawasakiEliminatorZL600.jpg"},
+{name:"Kawasaki Eliminator ZL750",price:14000000,rating:4.9,hp:503,img:"images/KawasakiEliminatorZL750.jpg"},
+{name:"Kawasaki Eliminator ZL900",price:14000000,rating:4.9,hp:503,img:"images/KawasakiEliminatorZL900.jpg"},
+{name:"Kawasaki Eliminator ZL1000",price:14000000,rating:4.9,hp:503,img:"images/KawasakiEliminatorZL1000.jpg"},
+{name:"Kawasaki Vulcan 400",price:14000000,rating:4.9,hp:503,img:"images/KawasakiVulcan400.jpg"},
+{name:"Kawasaki Vulcan 500",price:14000000,rating:4.9,hp:503,img:"images/KawasakiVulcan500.jpg"},
+{name:"Kawasaki Vulcan 750",price:14000000,rating:4.9,hp:503,img:"images/KawasakiVulcan2000.jpg"},
+{name:"Kawasaki Vulcan 800 Drifter",price:14000000,rating:4.9,hp:503,img:"images/KawasakiVulcan800Driftetr.jpg"},
+{name:"Kawasaki Vulcan 900 Classic",price:5500000,rating:4.6,hp:255,img:"IMAGES/KawasakiVulcan900Classic.png"},
+{name:"Kawasaki Vulcan 1500 Drifter",price:7200000,rating:4.7,hp:335,img:"images/KawasakiVulcan1500Drifter.jpg"},
+{name:"Kawasaki Vulcan 1600 Classic",price:9500000,rating:4.7,hp:375,img:"IMAGES/KawasakiVulcan1600Classic.jpg"},
+{name:"Kawasaki Vulcan 1600 Mean Streak",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiVulcan1600MeanStreak.jpg"},
+{name:"Kawasaki Vulcan 1600 Nomad",price:14000000,rating:4.9,hp:503,img:"images/KawasakiVulcan1600Nomad.jpg"},
+{name:"Kawasaki Vulcan 1700 Classic",price:14000000,rating:4.9,hp:503,img:"images/KawasakiVulcan1700Classic.jpg"},
+{name:"Kawasaki Vulcan 1700 Nomad",price:14000000,rating:4.9,hp:503,img:"images/KawasakiVulcan1700Nomad.jpg"},
+{name:"Kawasaki Vulcan 1700 Voyager",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiVulcan1700Voyager.avif"},
+{name:"Kawasaki Vulcan 2000",price:14000000,rating:4.9,hp:503,img:"images/KawasakiVulcan2000.jpg"},
+{name:"Kawasaki Estrella",price:14000000,rating:4.9,hp:503,img:"images/KawasakiEstrella.jpg"},
+
+{name:"Kawasaki F1 TR",price:14000000,rating:4.9,hp:503,img:"images/KawasakiF1TR.jpg"},
+{name:"Kawasaki F2 TR",price:14000000,rating:4.9,hp:503,img:"images/KawasakiF2TR.jpg"},
+{name:"Kawasaki J1 TR",price:14000000,rating:4.9,hp:503,img:"images/KawasakiJ1TR.jpg"},
+{name:"Kawasaki G4",price:14000000,rating:4.9,hp:503,img:"images/KawasakiG4.jpg"},
+{name:"Kawasaki G5",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiG5.webp"},
+{name:"Kawasaki GA5A",price:14000000,rating:4.9,hp:503,img:"images/KawasakiGA5A.jpg"},
+{name:"Kawasaki KD100M",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKD100M.jpg"},
+{name:"Kawasaki KDX50",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKDX50.jpg"},
+{name:"Kawasaki KDX80",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKDX80.jpg"},
+{name:"Kawasaki KDX125",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKDX125.jpg"},
+{name:"Kawasaki KDX175",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKDX175.jpeg"},
+{name:"Kawasaki KDX200",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKDX200.jpg"},
+{name:"Kawasaki KDX220",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKDX220.jpg"},
+{name:"Kawasaki KDX400",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKDX400.jpg"},
+{name:"Kawasaki KDX420",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKDX420.jpg"},
+{name:"Kawasaki KE100",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKE100.jpg"},
+{name:"Kawasaki KE125",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKE125.jpg"},
+{name:"Kawasaki KE175",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKE175.jpg"},
+{name:"Kawasaki KL250",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKL250.jpg"},
+{name:"Kawasaki KL250G Super Sherpa",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKL250G(SuperSherpa).jpg"},
+{name:"Kawasaki KLE400",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKLE400.webp"},
+{name:"Kawasaki KLE500",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKLE500.png"},
+{name:"Kawasaki KLR250",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKLR250.jpg"},
+{name:"Kawasaki KLR600",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKLR600.jpg"},
+{name:"Kawasaki KLR650",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKLR650.webp"},
+{name:"Kawasaki KLX110",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKLX110.jpg"},
+{name:"Kawasaki KLX125",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKLX125.png"},
+{name:"Kawasaki KLX140",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKLX140.jpg"},
+{name:"Kawasaki KLX150",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKLX150.png"},
+{name:"Kawasaki KLX230R",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKLX230R.avif"},
+{name:"Kawasaki KLX230S",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKLX230S.webp"},
+{name:"Kawasaki KLX250",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKLX250.avif"},
+{name:"Kawasaki KLX250S",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKLX250S.jpg"},
+{name:"Kawasaki KLX300R",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKLX300R.avif"},
+{name:"Kawasaki KLX400",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKLX400.jpg"},
+{name:"Kawasaki KM100",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKM100.jpg"},
+{name:"Kawasaki KMX125",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKMX125.jpg"},
+{name:"Kawasaki KMX200",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKMX200.jpg"},
+{name:"Kawasaki KT250",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKT250.jpg"},
+{name:"Kawasaki KV75",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKV75.jpg"},
+{name:"Kawasaki KV100",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiKV100.webp"},
+{name:"Kawasaki KX60",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKX60.jpg"},
+{name:"Kawasaki KX65",price:14000000,rating:4.9,hp:503,img:"images/KawasakiKX65.jpg"},
+
+{name:"Kawasaki Ninja 650",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiNinaja650.avif"},
+{name:"Kawasaki Ninja 7 Hybrid",price:14000000,rating:4.9,hp:503,img:"images/KawasakiNinja7Hybrid.jpg"},
+{name:"Kawasaki Ninja 250R",price:14000000,rating:4.9,hp:503,img:"images/KawasakiNinja250R.jpg"},
+{name:"Kawasaki Ninja 300",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiNinja300.avif"},
+{name:"Kawasaki Ninja 400",price:14000000,rating:4.9,hp:503,img:"images/KawasakiNinja400.jpg"},
+{name:"Kawasaki Ninja 500",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiNinja500.png"},
+{name:"Kawasaki Ninja 1000",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiNinja1000.avif"},
+{name:"Kawasaki Ninja H2",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiNinjaH2.avif"},
+{name:"Kawasaki Ninja H2-R",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiNinjaH2R.avif"},
+{name:"Kawasaki Ninja ZX-6R",price:14000000,rating:4.9,hp:503,img:"IMAGES/KawasakiZX6R.avif"},
+{name:"Kawasaki Ninja ZX-7R",price:14000000,rating:4.9,hp:503,img:"images/KawasakiNinjaZX7R.jpg"},
+{name:"Kawasaki Ninja ZX-10R",price:14000000,rating:4.9,hp:503,img:"images/KawasakiNinjaZX10R.jpg"},
+{name:"Kawasaki Ninja ZX-12R",price:14000000,rating:4.9,hp:503,img:"images/KawasakiNinjaZX12R.jpg"},
+
+];
+
+/* CART AND FAVORITES */
+
+let cart = [];
+let favorites = [];
+
+/* DISPLAY */
+
+function displayCars(list){
+
+const container=document.getElementById("carContainer");
+
+container.innerHTML="";
+
+list.forEach(car=>{
+
+let isFaved = favorites.includes(car.name) ? 'active' : '';
+
+// Use priceSync to get real-time price
+const currentPrice = getPrice('kawasaki', car.name, car.price);
+
+container.innerHTML+=`
+
+<div class="car-card">
+
+<img src="${car.img}">
+
+<h3>${car.name}</h3>
+
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;">
+    <button class="fav-btn ${isFaved}" onclick="event.stopPropagation(); toggleFavorite('${car.name}')">❤️</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); addItemToCart('${car.name}')">🛒</button>
+    <button class="fav-btn" onclick="event.stopPropagation(); buyItem()">Buy</button>
+</div>
+
+<label>
+<input type="checkbox" value="${car.name}">
+Compare
+</label>
+
+<div class="car-details">
+
+<p><b>Price:</b> <span class="price-display" data-product="${car.name}" data-category="kawasaki" data-default="${car.price}">₹${currentPrice.toLocaleString('en-IN')}</span></p>
+
+<p><b>Rating:</b> ⭐ ${car.rating}</p>
+
+<p><b>Horsepower:</b> ${car.hp} HP</p>
+
+<p>Transmission: Automatic</p>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+displayCars(cars);
+
+// Initialize price sync for Kawasaki
+initPriceSync('kawasaki', cars);
+
+/* SEARCH */
+
+function searchCars(){
+
+const value=document.getElementById("searchInput").value.toLowerCase();
+
+displayCars(cars.filter(c=>c.name.toLowerCase().includes(value)));
+
+}
+
+/* FAVOURITES */
+
+function saveFav(name){
+
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+
+if(!favs.includes(name))favs.push(name);
+
+localStorage.setItem("favs",JSON.stringify(favs));
+
+alert("Saved");
+
+}
+
+function showFavs(){
+
+let favs=JSON.parse(localStorage.getItem("favs"))||[];
+
+displayCars(cars.filter(c=>favs.includes(c.name)));
+
+}
+
+/* CHART */
+
+function compareCars(){
+
+let checks=document.querySelectorAll("input[type=checkbox]:checked");
+
+let selected=[...checks].map(c=>cars.find(x=>x.name==c.value));
+
+let names=selected.map(c=>c.name);
+
+let hp=selected.map(c=>c.hp);
+
+new Chart(document.getElementById("compareChart"),{
+
+type:"bar",
+
+data:{
+
+labels:names,
+
+datasets:[{
+
+label:"Horsepower",
+
+data:hp
+
+}]
+
+}
+
+});
+
+}
+
+/* AI CHATBOT (REAL API READY) */
+
+async function chatbot(){
+
+let q=document.getElementById("chatInput").value;
+
+document.getElementById("chatOutput").innerText="Thinking...";
+
+let res=await fetch("https://api.openai.com/v1/chat/completions",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer YOUR_API_KEY"
+},
+
+body:JSON.stringify({
+
+model:"gpt-4o-mini",
+
+messages:[{role:"user",content:q}]
+
+})
+
+});
+
+let data=await res.json();
+
+document.getElementById("chatOutput").innerText=
+data.choices[0].message.content;
+
+}
+
+/* FUNCTIONS */
+
+function goHome(){
+
+    window.location.href = "main.html";
+
+}
+
+function showPage(page){
+
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+    document.getElementById(page).classList.add("active");
+
+    if(page==="cart") renderCart();
+
+    if(page==="favorites") renderFavorites();
+
+}
+
+function addItemToCart(item){
+
+    cart.push(item);
+
+    updateCartCount();
+
+    alert(`${item} added to cart!`);
+
+}
+
+function renderCart(){
+
+    let html="";
+
+    if(cart.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>Your cart is empty</p>";
+
+    }else{
+
+        cart.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("cartItems").innerHTML=html;
+
+}
+
+function clearCart(){
+
+    cart=[];
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+    renderCart();
+
+}
+
+function updateCartCount(){
+
+    document.getElementById("headerCartCount").innerText=cart.length;
+
+}
+
+function toggleFavorite(item){
+
+    if(favorites.includes(item)){
+
+        favorites = favorites.filter(f => f !== item);
+
+    }else{
+
+        favorites.push(item);
+
+    }
+
+    updateFavCount();
+
+    displayCars(cars);
+
+}
+
+function updateFavCount(){
+
+    document.getElementById("favCount").innerText = favorites.length;
+
+}
+
+function renderFavorites(){
+
+    let html="";
+
+    if(favorites.length === 0){
+
+        html = "<p style='text-align:center;margin-top:20px;'>No favorites added yet</p>";
+
+    }else{
+
+        favorites.forEach((item,idx)=>{
+
+            html+=`<p>${idx+1}. ${item}</p>`;
+
+        });
+
+    }
+
+    document.getElementById("favItems").innerHTML=html;
+
+}
+
+function openFavorites(){
+
+    showPage("favorites");
+
+}
+
+function clearFavorites(){
+
+    favorites=[];
+
+    updateFavCount();
+
+    renderFavorites();
+
+}
+
+function toggleMode(){
+
+    document.body.classList.toggle("light");
+
+    document.body.classList.toggle("dark");
+
+}
+
+function buyItem(){
+
+    window.open('https://www.kawasaki.com/', '_blank');
+
+}
+
+/* INIT */
+
+displayCars(cars);
+
+updateCartCount();
+
+updateFavCount();
+
+</script>
+
+</body>
+</html>
